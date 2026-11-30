@@ -10,7 +10,7 @@
 | `index.html` | разметка: панели, кнопки, importmap three.js 0.170 |
 | `style.css` | стили (вид взят из VRtrip) |
 | `js/app.js` | вся логика (≈ 3200 строк) |
-| `js/furniture.js` | каталог болванок: 65 предметов, 11 разделов, построение геометрии, ручки частей (`partsOf`). **Общий с VRtrip** (`Vashevich/vrtrip`, `furniture.js`) |
+| `js/furniture.js` | каталог болванок: 77 предметов, 11 разделов, построение геометрии, ручки частей (`partsOf`). **Общий с VRtrip** (`Vashevich/vrtrip`, `furniture.js`) |
 | `tests/smoke.py` | автотест в Chromium: сцена, кнопки, ошибки JavaScript |
 | `.github/workflows/smoke.yml` | автотест на GitHub при выкладке |
 

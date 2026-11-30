@@ -814,8 +814,9 @@ function beam(b, p, q, a, c, m) {
   return b.finish(mesh);
 }
 // Опора ZAMM в своей плоскости: u — вдоль пролёта L, y — вверх до H; at(u, y) переводит в координаты стола.
-function zammLeg(b, kind, L, H, at, m) {
-  const P = 0.03, Q = 0.06, bar = (u1, y1, u2, y2) => beam(b, at(u1, y1), at(u2, y2), P, Q, m), e = L / 2 - P / 2, yt = H - Q / 2, yb = Q / 2;
+// swap — опора поперёк x: у бруса вдоль x вертикальна первая сторона сечения, поэтому сечение меняется местами.
+function zammLeg(b, kind, L, H, at, m, swap = false) {
+  const P = 0.03, Q = 0.06, bar = (u1, y1, u2, y2) => beam(b, at(u1, y1), at(u2, y2), swap ? Q : P, swap ? P : Q, m), e = L / 2 - P / 2, yt = H - Q / 2, yb = Q / 2;
   if (kind === 'T') { bar(0, yb, 0, yt); bar(-L / 2, yt, L / 2, yt); bar(-L * 0.45, yb, L * 0.45, yb); return; }
   const lo = kind === 'rtrap' ? e * 0.5 : e, hi = kind === 'trap' ? e * 0.55 : e;
   for (const s of [-1, 1]) bar(s * lo, kind === 'P' ? 0 : yb, s * hi, yt);
@@ -838,7 +839,7 @@ function cdesk(b, w, d, h, s) {
     const along = (xc, zc) => (u, y) => [X(xc), y, zc + u], across = (xc, zc) => (u, y) => [X(xc + u), y, zc];
     zammLeg(b, s.legs, A - 2 * i, H, along(x0 + e, z0 + A / 2), fm);
     zammLeg(b, s.legs, A - 2 * i, H, along(x1 - e, z0 + A / 2), fm);
-    zammLeg(b, s.legs, S - 2 * i, H, across(x1 - S / 2, z1 - e), fm);
+    zammLeg(b, s.legs, S - 2 * i, H, across(x1 - S / 2, z1 - e), fm, true);
     box(w - 2 * e, 0.06, 0.03, 0, H - 0.06, z0 + A / 2, fm);
     box(0.03, 0.06, L + A / 2 - e, x1 - e, H - 0.06, (z0 + A / 2 + z1 - e) / 2, fm);
   } else {                                       // Kranz: тонкие трубы по углам и обвязка под столешницей
@@ -864,7 +865,9 @@ function cdesk(b, w, d, h, s) {
         box(Math.min(0.14, dw * 0.4), 0.014, 0.016, xc, y + dh * 0.55, z0 + A - 0.05 + 0.008, fm);
       }
     } else if (k === 'shelf') {                    // нижняя полка под боковым крылом
-      box(S - 0.1, 0.018, L - 0.1, x1 - S / 2, Math.min(0.15, uy * 0.25), zf, b.m2);
+      const i = 0.04, sy = Math.min(0.15, uy * 0.25), sz0 = z0 + A, sz1 = z1 - i;   // перёд лежит на передних ножках, сзади свои две
+      box(S - 2 * i, 0.018, sz1 - sz0, x1 - S / 2, sy, (sz0 + sz1) / 2, b.m2);
+      for (const x of [x1 - S + i, x1 - i]) b.seg([X(x), 0, sz0 + i], [X(x), sy, sz0 + i], 0.012, fm);
     } else if (k === 'stand' && ty < h) {          // подставка под монитор на основном крыле, у стены
       const sw = Math.min(0.9, fw * 0.7), sh = h - ty, sd = Math.min(0.24, A * 0.45);
       box(sw, 0.018, sd, fc, ty + sh - 0.018, z0 + 0.02 + sd / 2);
@@ -875,9 +878,9 @@ function cdesk(b, w, d, h, s) {
       box(0.012, rh, d - 0.036, x1 - 0.006, ty, 0, b.m2);
       for (let j = 1; j <= n; j++) box(rd - 0.012, 0.018, d - 0.036, xc - 0.006, ty + j * (rh - 0.018) / n, 0);
     } else if (k === 'tumba') {                    // тумба под левым крылом: открытый каркас и 3 тканевых ящика
-      const tw = S - 0.06, tz = Math.max(0.05, Math.min(0.45, L - 0.06)), tc = z1 - 0.03 - tz / 2, xc = x0 + S / 2, th = uy - 0.02, dh = (th - 0.04) / 3;
+      const tw = Math.max(0.1, S - 0.13), tz = Math.max(0.05, Math.min(0.45, L - 0.1)), tc = z1 - 0.065 - tz / 2, xc = x0 + S / 2, th = uy - 0.02, dh = (th - 0.04) / 3;
       for (const e of [-1, 1]) box(0.015, th, tz, xc + e * (tw / 2 - 0.0075), 0, tc, fm2);
-      for (let j = 0; j < 3; j++) box(tw - 0.05, dh - 0.02, tz - 0.04, xc, 0.03 + j * dh, tc, std('#4a4a4a'));
+      for (let j = 0; j < 3; j++) box(tw - 0.03, dh - 0.02, tz - 0.04, xc, 0.03 + j * dh, tc, std('#4a4a4a'));   // ящики во всю ширину между стенками
     } else if (k === 'upshelf' && h - ty > 0.1) {  // полка над правым крылом на двух стойках
       const xc = x1 - S / 2;
       box(S - 0.02, 0.018, L - 0.02, xc, h - 0.018, zf);
@@ -885,8 +888,8 @@ function cdesk(b, w, d, h, s) {
     }
   }
   if (s.screen) {                                // экран-царга под основным крылом у задней кромки
-    const metal = s.screen === 'metal', sh = Math.min(0.3, uy * 0.4);
-    box(w - 0.2, sh, metal ? 0.004 : 0.018, 0, uy - 0.07 - sh, z0 + 0.03, metal ? fm : b.m);
+    const metal = s.screen === 'metal', sh = Math.min(0.3, uy * 0.4);   // от низа столешницы, концами в опоры, в плоскости задних стоек
+    box(w - 0.12, sh, metal ? 0.004 : 0.018, 0, uy - sh, z0 + 0.065, metal ? fm : b.m);
   }
 }
 for (const type in DESK) BUILD[type] = (b, w, d, h) => cdesk(b, w, d, h, DESK[type]);
