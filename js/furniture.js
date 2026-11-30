@@ -786,6 +786,111 @@ const BUILD = {
 
 };
 
+// ───── компьютерные столы Г и П (Kranz, ZAMM) ─────
+// Данные — подборка Дэна (OFFX, 30.11.2026). A — глубина основного крыла (вдоль задней стороны, на всю ширину w),
+// S — глубина бокового крыла (вдоль d); side 1 — боковое крыло справа, −1 — слева; U — П-образный (крылья с обеих сторон).
+// top — высота столешницы; extra — надстройка над ней (стеллаж, полка, подставка), входит в общую высоту h.
+// Kranz: рама из тонких чёрных труб. ZAMM: опоры из профиля 60×30 мм — P (П), O, trap (трапеция), rtrap (обратная), T.
+export const DESK = {
+  kranz_adnz004: { top: 0.75, A: 0.6, S: 0.5, t: 0.015, frame: '#1e1e1e', store: ['drawer', 'shelf'] },
+  kranz_adnz016: { top: 0.75, A: 0.6, S: 0.45, frame: '#1e1e1e' },
+  kranz_x002: { top: 0.75, extra: 0.12, A: 0.6, S: 0.45, frame: '#1e1e1e', store: ['shelf', 'stand'] },
+  kranz_djz019: { top: 0.76, A: 0.7, S: 0.5, frame: '#1e1e1e', store: ['drawer2', 'shelf'] },
+  kranz_rack: { top: 0.75, extra: 0.79, A: 0.6, S: 0.45, frame: '#1e1e1e', store: ['rack'] },
+  kranz_adnz005: { U: true, top: 0.75, extra: 0.35, A: 0.5, S: 0.325, frame: '#1e1e1e', store: ['tumba', 'upshelf', 'stand'] },
+  zamm_format: { top: 0.745, A: 0.6, S: 0.4, side: -1, legs: 'P', frame: '#f1f0ea' },
+  zamm_zeta: { top: 0.745, A: 0.8, S: 0.6, legs: 'O', frame: '#a5a8a6' },
+  zamm_iris: { top: 0.745, A: 0.6, S: 0.4, side: -1, legs: 'rtrap', frame: '#f1f0ea' },
+  zamm_kontur: { top: 0.745, A: 0.6, S: 0.5, legs: 'trap', frame: '#0a0a0a' },
+  zamm_alfa2l: { top: 0.745, A: 0.7, S: 0.7, legs: 'T', frame: '#f1f0ea', screen: 'ldsp' },
+  zamm_alfa2m: { top: 0.745, A: 0.7, S: 0.7, side: -1, legs: 'O', frame: '#0a0a0a', screen: 'metal' },
+};
+// Брус между двумя точками (наклонные стойки трапеций): сечение a × c.
+function beam(b, p, q, a, c, m) {
+  const A = new THREE.Vector3(...p), B = new THREE.Vector3(...q), dir = B.clone().sub(A), len = Math.max(dir.length(), 0.004);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(a, len, c), m);
+  mesh.position.copy(A).add(B).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.multiplyScalar(1 / len));
+  return b.finish(mesh);
+}
+// Опора ZAMM в своей плоскости: u — вдоль пролёта L, y — вверх до H; at(u, y) переводит в координаты стола.
+function zammLeg(b, kind, L, H, at, m) {
+  const P = 0.03, Q = 0.06, bar = (u1, y1, u2, y2) => beam(b, at(u1, y1), at(u2, y2), P, Q, m), e = L / 2 - P / 2, yt = H - Q / 2, yb = Q / 2;
+  if (kind === 'T') { bar(0, yb, 0, yt); bar(-L / 2, yt, L / 2, yt); bar(-L * 0.45, yb, L * 0.45, yb); return; }
+  const lo = kind === 'rtrap' ? e * 0.5 : e, hi = kind === 'trap' ? e * 0.55 : e;
+  for (const s of [-1, 1]) bar(s * lo, kind === 'P' ? 0 : yb, s * hi, yt);
+  bar(-L / 2, yt, L / 2, yt);
+  if (kind !== 'P') bar(-lo - P / 2, yb, lo + P / 2, yb);
+}
+function cdesk(b, w, d, h, s) {
+  const sx = s.U ? 1 : (s.side || 1), X = (x) => sx * x;
+  const box = (W, H, D, x, y, z, m = b.m) => b.box(W, H, D, X(x), y, z, m);
+  const t = s.t || 0.025, extra = s.extra || 0, ty = Math.max(0.1, h * s.top / (s.top + extra)), uy = ty - t;
+  const A = Math.min(s.A, d * 0.8), S = Math.min(s.S, w * (s.U ? 0.3 : 0.45)), L = d - A;
+  const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, zf = z0 + A + L / 2;
+  const fm = std(s.frame), fm2 = std(new THREE.Color(s.frame).multiplyScalar(0.72));
+  // столешница: основное крыло на всю ширину вдоль задней стороны и боковые крылья вперёд
+  box(w, t, A, 0, uy, z0 + A / 2);
+  box(S, t, L, x1 - S / 2, uy, zf);
+  if (s.U) box(S, t, L, x0 + S / 2, uy, zf);
+  if (s.legs) {                                  // ZAMM: три опоры, столешница парящая, траверсы под ней
+    const e = 0.06, i = 0.05, H = uy - 0.004;
+    const along = (xc, zc) => (u, y) => [X(xc), y, zc + u], across = (xc, zc) => (u, y) => [X(xc + u), y, zc];
+    zammLeg(b, s.legs, A - 2 * i, H, along(x0 + e, z0 + A / 2), fm);
+    zammLeg(b, s.legs, A - 2 * i, H, along(x1 - e, z0 + A / 2), fm);
+    zammLeg(b, s.legs, S - 2 * i, H, across(x1 - S / 2, z1 - e), fm);
+    box(w - 2 * e, 0.06, 0.03, 0, H - 0.06, z0 + A / 2, fm);
+    box(0.03, 0.06, L + A / 2 - e, x1 - e, H - 0.06, (z0 + A / 2 + z1 - e) / 2, fm);
+  } else {                                       // Kranz: тонкие трубы по углам и обвязка под столешницей
+    const i = 0.04, r = 0.015, ry = uy - 0.04;
+    const pts = s.U
+      ? [[x0 + i, z0 + i], [x1 - i, z0 + i], [x0 + i, z1 - i], [x0 + S - i, z1 - i], [x1 - i, z1 - i], [x1 - S + i, z1 - i]]
+      : [[x0 + i, z0 + i], [x0 + i, z0 + A - i], [x1 - i, z0 + i], [x1 - i, z1 - i], [x1 - S + i, z1 - i]];
+    for (const [x, z] of pts) b.seg([X(x), 0, z], [X(x), uy, z], r, fm);
+    const rail = (xa, za, xb, zb) => b.seg([X(xa), ry, za], [X(xb), ry, zb], r * 0.8, fm);
+    rail(x0 + i, z0 + i, x1 - i, z0 + i);
+    rail(x1 - i, z0 + i, x1 - i, z1 - i);
+    rail(x1 - S + i, z1 - i, x1 - i, z1 - i);
+    if (s.U) { rail(x0 + i, z0 + i, x0 + i, z1 - i); rail(x0 + i, z1 - i, x0 + S - i, z1 - i); }
+    else rail(x0 + i, z0 + i, x0 + i, z0 + A - i);
+  }
+  const free0 = s.U ? x0 + S : x0, free1 = x1 - S, fc = (free0 + free1) / 2, fw = free1 - free0;
+  for (const k of s.store || []) {
+    if (k === 'drawer' || k === 'drawer2') {       // подвесные ящики под основным крылом, у левого края
+      const n = k === 'drawer2' ? 2 : 1, dw = Math.min(0.4, fw * 0.4), dh = 0.12, dd = Math.max(0.05, Math.min(0.4, A - 0.1)), xc = free0 + 0.08 + dw / 2;
+      for (let j = 0; j < n; j++) {
+        const y = uy - (j + 1) * dh;
+        box(dw, dh - 0.004, dd, xc, y, z0 + A - 0.05 - dd / 2, b.m2);
+        box(Math.min(0.14, dw * 0.4), 0.014, 0.016, xc, y + dh * 0.55, z0 + A - 0.05 + 0.008, fm);
+      }
+    } else if (k === 'shelf') {                    // нижняя полка под боковым крылом
+      box(S - 0.1, 0.018, L - 0.1, x1 - S / 2, Math.min(0.15, uy * 0.25), zf, b.m2);
+    } else if (k === 'stand' && ty < h) {          // подставка под монитор на основном крыле, у стены
+      const sw = Math.min(0.9, fw * 0.7), sh = h - ty, sd = Math.min(0.24, A * 0.45);
+      box(sw, 0.018, sd, fc, ty + sh - 0.018, z0 + 0.02 + sd / 2);
+      for (const e of [-1, 1]) box(0.018, sh - 0.018, sd, fc + e * (sw / 2 - 0.009), ty, z0 + 0.02 + sd / 2, b.m2);
+    } else if (k === 'rack' && h - ty > 0.2) {     // стеллаж-надстройка над боковым крылом во всю длину
+      const rh = h - ty, rd = Math.min(0.26, S * 0.6), n = Math.max(1, Math.round(rh / 0.3)), xc = x1 - rd / 2;
+      for (const z of [z0 + 0.009, z1 - 0.009]) box(rd, rh, 0.018, xc, ty, z, b.m2);
+      box(0.012, rh, d - 0.036, x1 - 0.006, ty, 0, b.m2);
+      for (let j = 1; j <= n; j++) box(rd - 0.012, 0.018, d - 0.036, xc - 0.006, ty + j * (rh - 0.018) / n, 0);
+    } else if (k === 'tumba') {                    // тумба под левым крылом: открытый каркас и 3 тканевых ящика
+      const tw = S - 0.06, tz = Math.max(0.05, Math.min(0.45, L - 0.06)), tc = z1 - 0.03 - tz / 2, xc = x0 + S / 2, th = uy - 0.02, dh = (th - 0.04) / 3;
+      for (const e of [-1, 1]) box(0.015, th, tz, xc + e * (tw / 2 - 0.0075), 0, tc, fm2);
+      for (let j = 0; j < 3; j++) box(tw - 0.05, dh - 0.02, tz - 0.04, xc, 0.03 + j * dh, tc, std('#4a4a4a'));
+    } else if (k === 'upshelf' && h - ty > 0.1) {  // полка над правым крылом на двух стойках
+      const xc = x1 - S / 2;
+      box(S - 0.02, 0.018, L - 0.02, xc, h - 0.018, zf);
+      for (const z of [zf - L / 2 + 0.03, zf + L / 2 - 0.03]) b.seg([X(xc), ty, z], [X(xc), h - 0.018, z], 0.012, fm);
+    }
+  }
+  if (s.screen) {                                // экран-царга под основным крылом у задней кромки
+    const metal = s.screen === 'metal', sh = Math.min(0.3, uy * 0.4);
+    box(w - 0.2, sh, metal ? 0.004 : 0.018, 0, uy - 0.07 - sh, z0 + 0.03, metal ? fm : b.m);
+  }
+}
+for (const type in DESK) BUILD[type] = (b, w, d, h) => cdesk(b, w, d, h, DESK[type]);
+
 // Размеры в метрах: w — ширина, d — глубина, h — высота, y — высота от пола.
 export const CATALOG = [
   { type: 'stool', name: 'Табурет', w: 0.35, d: 0.35, h: 0.45, color: '#c8a27a' },
@@ -828,6 +933,18 @@ export const CATALOG = [
   { type: 'officechair', name: 'Офисное кресло', w: 0.6, d: 0.6, h: 1.1, color: '#3a3f47' },
   { type: 'booktable', name: 'Стол-книжка', w: 0.4, d: 0.8, h: 0.75, color: '#c8a27a' },
   { type: 'exttable', name: 'Раздвижной стол', w: 1.4, d: 0.85, h: 0.75, color: '#c8a27a' },
+  { type: 'kranz_adnz004', name: 'Kranz ADNZ-004 Г', w: 1.8, d: 1.2, h: 0.75, color: '#d8c3a0' },
+  { type: 'kranz_adnz016', name: 'Kranz ADNZ-016 Г', w: 1.28, d: 1.28, h: 0.75, color: '#d8c3a0' },
+  { type: 'kranz_x002', name: 'Kranz X002 Г', w: 1.37, d: 1.02, h: 0.87, color: '#e6d8c0' },
+  { type: 'kranz_djz019', name: 'Kranz DJZ-019 Г', w: 2.0, d: 1.2, h: 0.76, color: '#1e1e1e' },
+  { type: 'kranz_rack', name: 'Kranz со стеллажом Г', w: 1.336, d: 1.1, h: 1.54, color: '#1e1e1e' },
+  { type: 'kranz_adnz005', name: 'Kranz ADNZ-005 П', w: 1.65, d: 1.1, h: 1.1, color: '#8a8a8a' },
+  { type: 'zamm_format', name: 'ZAMM Формат Г', w: 1.4, d: 1.4, h: 0.745, color: '#c9a57a' },
+  { type: 'zamm_zeta', name: 'ZAMM Зета Г', w: 2.0, d: 1.6, h: 0.745, color: '#c9a57a' },
+  { type: 'zamm_iris', name: 'ZAMM Ирис Г', w: 1.4, d: 1.4, h: 0.745, color: '#c9a57a' },
+  { type: 'zamm_kontur', name: 'ZAMM Контур PRO Г', w: 1.4, d: 1.2, h: 0.745, color: '#c9a57a' },
+  { type: 'zamm_alfa2l', name: 'ZAMM Альфа 2 ЛДСП-экран Г', w: 1.6, d: 1.6, h: 0.745, color: '#c9a57a' },
+  { type: 'zamm_alfa2m', name: 'ZAMM Альфа 2 мет. экран Г', w: 1.4, d: 1.4, h: 0.745, color: '#c9a57a' },
   { type: 'chest', name: 'Сундук', w: 0.9, d: 0.45, h: 0.5, color: '#a9825a' },
   { type: 'sideboard', name: 'Буфет', w: 1.6, d: 0.45, h: 0.85, color: '#e9e4da' },
   { type: 'tvstand', name: 'ТВ-тумба', w: 1.6, d: 0.4, h: 0.45, color: '#e9e4da' },
@@ -859,7 +976,7 @@ export const CATS = [['all', 'Всё'], ['seat', 'Стулья'], ['table', 'С�
   ['tech', 'Техника'], ['plumb', 'Сантехника'], ['wall', 'Перегородки'], ['window', 'Окна'], ['door', 'Двери'], ['decor', 'Декор']];
 const CAT_OF = {
   seat: ['stool', 'chair', 'barstool', 'officechair', 'bench', 'pouf', 'armchair', 'recliner', 'sofa', 'cornersofa'],
-  table: ['table', 'exttable', 'booktable', 'coffeetable', 'roundtable', 'desk'],
+  table: ['table', 'exttable', 'booktable', 'coffeetable', 'roundtable', 'desk', ...Object.keys(DESK)],
   bed: ['bed', 'bed1', 'bunk'],
   store: ['wardrobe', 'dresser', 'nightstand', 'sideboard', 'tvstand', 'chest', 'kitchen', 'wallcabinet', 'box'],
   shelf: ['shelf', 'lowshelf', 'wallshelf'],
@@ -881,7 +998,7 @@ for (const d of CATALOG) d.cat = Object.keys(CAT_OF).find((k) => CAT_OF[k].inclu
 // У каждого раздела свой главный оттенок: по цвету сразу видно, к чему относится предмет.
 export const CAT_COLOR = { seat: '#7f9bb5', table: '#c8a27a', bed: '#b48a9c', store: '#e9e4da', shelf: '#d9a441', tech: '#8f979e',
   plumb: '#9fd0d6', wall: '#c9c2b6', window: '#a8cbe0', door: '#a9745a', decor: '#5f8f4e' };
-const OWN_COLOR = new Set(['human', 'rug', 'roundrug', 'picture', 'mirror', 'flowers', 'tv']);   // у этих цвет свой, по смыслу
+const OWN_COLOR = new Set(['human', 'rug', 'roundrug', 'picture', 'mirror', 'flowers', 'tv', ...Object.keys(DESK)]);   // у этих цвет свой, по смыслу (столы Kranz и ZAMM — цвет столешницы из данных)
 for (const d of CATALOG) if (!OWN_COLOR.has(d.type)) d.color = CAT_COLOR[d.cat] || d.color;
 
 export function fillBlank(group, type, w, d, h, color, open, pose, p) {
