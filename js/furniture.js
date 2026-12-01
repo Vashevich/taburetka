@@ -858,7 +858,7 @@ function cdesk(b, w, d, h, s) {
   const free0 = s.U ? x0 + S : x0, free1 = x1 - S, fc = (free0 + free1) / 2, fw = free1 - free0;
   for (const k of s.store || []) {
     if (k === 'drawer' || k === 'drawer2') {       // подвесные ящики под основным крылом, у левого края
-      const n = k === 'drawer2' ? 2 : 1, dw = Math.min(0.4, fw * 0.4), dh = 0.12, dd = Math.max(0.05, Math.min(0.4, A - 0.1)), xc = free0 + 0.08 + dw / 2;
+      const n = k === 'drawer2' ? 2 : 1, dw = Math.min(0.4, fw * 0.4), dh = Math.min(0.12, uy / (n + 0.5)), dd = Math.max(0.05, Math.min(0.4, A - 0.1)), xc = free0 + 0.08 + dw / 2;
       for (let j = 0; j < n; j++) {
         const y = uy - (j + 1) * dh;
         box(dw, dh - 0.004, dd, xc, y, z0 + A - 0.05 - dd / 2, b.m2);
@@ -893,6 +893,257 @@ function cdesk(b, w, d, h, s) {
   }
 }
 for (const type in DESK) BUILD[type] = (b, w, d, h) => cdesk(b, w, d, h, DESK[type]);
+
+// ───── компьютерные столы магазина АКМ-мебель (бренд DX и линейки ULTRAGRIP, IMPERIAL, PRESIDENT, APOLLO) ─────
+// Данные — akm.json (OFFX, 01.12.2026, 214 записей): одна карточка на модель, цветовые и рамные варианты (BLACK/WHITE, SOFT, ECO…)
+// сведены в одну, цвет столешницы — первого варианта (в Табуретке цвет меняется отдельно). Размеры в метрах.
+// n — название; f — форма: I прямой, L Г-образный, U П-образный (центр и два крыла), C трапеция с полукруглым вырезом (COPTER).
+// top — высота столешницы, t — её толщина; h выше top — надставка или стеллаж над столешницей.
+// hmax — верх электроподъёма (справочно: болванка стоит в положении сидя).
+// A, S, side, parts — как у DESK: A глубина основного крыла, S боковых, side −1 — крыло слева; parts: 3 — составная столешница.
+// cut: trap / arc — эргономичный вырез спереди (прямые), corner — угол Г заполнен косым скосом (PUZZLE, APOLLO), diag — скошенный перед (STEALTH).
+// legs: sq — рамы из квадратной трубы, trap — трапеции, tele — телескопические колонны электроподъёма, panel — боковины ЛДСП.
+// st — хранение: tumba (тумба с dn ящиками), tumbaS (тумба под боковым крылом), corner (угловой стеллаж), stand (надставка
+// под монитор), rack (стеллаж-стойка над столешницей), pull (выдвижная вторая столешница), drawer (подвесной ящик).
+export const AKM = {
+  akm_apollo: { n: 'APOLLO', f: 'L', w: 2.15, d: 1.64, h: 0.75, top: 0.75, t: 0.022, side: 1, A: 0.7, S: 0.6, cut: 'corner', dn: 3, legs: 'sq', st: ['tumba'], c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.
+  akm_bekant_director: { n: 'DX BEKANT DIRECTOR', f: 'L', w: 2, d: 1.5, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.7, S: 0.55, parts: 3, dn: 3, legs: 'sq', st: ['tumba', 'tumbaS'], c: '#d2b48c', fr: '#1e1e1e' },  // 4 вар.
+  akm_bekant_director_plus: { n: 'DX BEKANT DIRECTOR PLUS', f: 'L', w: 2, d: 1.5, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.7, S: 0.55, parts: 3, dn: 3, legs: 'sq', st: ['tumba', 'tumbaS'], c: '#d2b48c', fr: '#1e1e1e' },  // 4 вар.
+  akm_bekant_el: { n: 'DX BEKANT ELECTRIC', f: 'L', w: 2, d: 1.1, h: 0.75, top: 0.75, t: 0.022, hmax: 1.32, side: 1, A: 0.65, S: 0.5, parts: 3, legs: 'tele', c: '#1e1e1e', fr: '#1e1e1e' },  // 4 вар.
+  akm_bekant_performance: { n: 'DX BEKANT PERFORMANCE', f: 'L', w: 2, d: 1.1, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.65, S: 0.5, parts: 3, legs: 'sq', c: '#1e1e1e', fr: '#ecebe6' },  // 12 вар.
+  akm_bekant_plus_performance: { n: 'DX BEKANT PLUS PERFORMANCE', f: 'L', w: 2, d: 1.1, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.65, S: 0.5, parts: 3, dn: 5, legs: 'sq', st: ['tumba'], c: '#1e1e1e', fr: '#1e1e1e' },  // 4 вар.
+  akm_elite_symphony_el: { n: 'DX ELITE SYMPHONY ELECTRIC', f: 'L', w: 1.5, d: 1.5, h: 0.75, top: 0.75, t: 0.04, hmax: 1.3, side: 1, A: 0.8, S: 0.5, dn: 3, legs: 'tele', st: ['tumbaS'], c: '#5c3a21', fr: '#1e1e1e' },  // 2 вар.
+  akm_hyperpuzzle_sport: { n: 'DX HYPERPUZZLE SPORT', f: 'L', w: 1.86, d: 1.86, h: 0.85, top: 0.85, t: 0.022, side: 1, A: 0.65, S: 0.65, cut: 'corner', dn: 5, legs: 'sq', st: ['tumba', 'tumbaS', 'corner', 'stand'], c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.
+  akm_king: { n: 'DX KING', f: 'L', w: 1.4, d: 1.2, h: 0.75, top: 0.75, t: 0.022, side: 1, A: 0.6, S: 0.45, legs: 'sq', st: ['drawer'], c: '#4b3621', fr: '#1e1e1e' },  // 1 вар.
+  akm_megapuzzle: { n: 'DX MEGAPUZZLE', f: 'L', w: 1.86, d: 1.5, h: 0.75, top: 0.75, t: 0.022, side: 1, A: 0.65, S: 0.6, cut: 'corner', dn: 5, legs: 'sq', st: ['tumba', 'corner'], c: '#9a9a95', fr: '#1e1e1e' },  // 4 вар.
+  akm_megapuzzle_sport: { n: 'DX MEGAPUZZLE SPORT', f: 'L', w: 1.86, d: 1.5, h: 0.85, top: 0.85, t: 0.022, side: 1, A: 0.65, S: 0.6, cut: 'corner', dn: 5, legs: 'sq', st: ['tumba', 'corner', 'stand'], c: '#d2b48c', fr: '#1e1e1e' },  // 4 вар.
+  akm_odyssey_1500_arena: { n: 'DX ODYSSEY 1500 ARENA', f: 'L', w: 1.5, d: 1.08, h: 0.78, top: 0.78, t: 0.022, side: 1, A: 0.6, S: 0.5, legs: 'sq', c: '#b22222', fr: '#1e1e1e' },  // 2 вар.
+  akm_odyssey_1500_arena_sport: { n: 'DX ODYSSEY 1500 ARENA SPORT', f: 'L', w: 1.5, d: 1.18, h: 0.98, top: 0.75, t: 0.022, side: 1, A: 0.6, S: 0.5, legs: 'sq', st: ['stand'], c: '#9a9a95', fr: '#1e1e1e' },  // 2 вар.
+  akm_odyssey_1500_el: { n: 'DX ODYSSEY 1500 ELECTRIC', f: 'L', w: 1.5, d: 1.09, h: 0.75, top: 0.75, t: 0.022, hmax: 1.22, side: 1, A: 0.6, S: 0.5, legs: 'tele', c: '#b22222', fr: '#1e1e1e' },  // 2 вар.
+  akm_odyssey_bekant_el: { n: 'DX ODYSSEY BEKANT ELECTRIC', f: 'L', w: 1.8, d: 1.1, h: 0.75, top: 0.75, t: 0.022, hmax: 1.3, side: 1, A: 0.65, S: 0.5, legs: 'tele', c: '#c8a77a', fr: '#1e1e1e' },  // 2 вар.
+  akm_odyssey_performance: { n: 'ODYSSEY PERFORMANCE', f: 'L', w: 1.8, d: 1.08, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.6, S: 0.5, legs: 'sq', c: '#9a9a95', fr: '#1e1e1e' },  // 2 вар.
+  akm_president_executive_set_el: { n: 'PRESIDENT EXECUTIVE SET ELECTRIC', f: 'L', w: 2, d: 1.5, h: 0.75, top: 0.75, t: 0.04, hmax: 1.23, side: 1, A: 0.9, S: 0.5, dn: 3, legs: 'tele', st: ['tumbaS'], c: '#b08a5a', fr: '#1e1e1e' },  // 2 вар.
+  akm_puzzle: { n: 'DX PUZZLE', f: 'L', w: 1.5, d: 1.5, h: 0.75, top: 0.75, t: 0.022, side: 1, A: 0.6, S: 0.6, cut: 'corner', legs: 'sq', st: ['corner'], c: '#c8a77a', fr: '#1e1e1e' },  // 3 вар.
+  akm_puzzle_el: { n: 'DX PUZZLE ELECTRIC', f: 'L', w: 1.5, d: 1.5, h: 0.75, top: 0.75, t: 0.022, hmax: 1.25, side: 1, A: 0.6, S: 0.6, cut: 'corner', legs: 'tele', c: '#9a9a95', fr: '#ecebe6' },  // 2 вар.
+  akm_puzzle_sport: { n: 'DX PUZZLE SPORT', f: 'L', w: 1.5, d: 1.5, h: 0.85, top: 0.85, t: 0.022, side: 1, A: 0.6, S: 0.6, cut: 'corner', legs: 'sq', st: ['corner', 'stand'], c: '#9a9a95', fr: '#1e1e1e' },  // 3 вар.
+  akm_stealth: { n: 'DX STEALTH', f: 'L', w: 1.02, d: 1.02, h: 0.75, top: 0.75, t: 0.022, side: 1, A: 0.55, S: 0.55, cut: 'diag', legs: 'sq', c: '#c8a77a', fr: '#1e1e1e' },  // 2 вар.
+  akm_stealth_el: { n: 'DX STEALTH ELECTRIC', f: 'L', w: 1.02, d: 1.02, h: 0.75, top: 0.75, t: 0.022, hmax: 1.22, side: 1, A: 0.55, S: 0.55, cut: 'diag', legs: 'tele', c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.
+  akm_megabekant_performance: { n: 'DX MEGABEKANT PERFORMANCE', f: 'U', w: 2, d: 1.1, h: 0.76, top: 0.76, t: 0.022, A: 0.6, S: 0.5, parts: 3, legs: 'sq', c: '#9a9a95', fr: '#1e1e1e' },  // 2 вар.
+  akm_copter: { n: 'DX COPTER', f: 'C', w: 1.75, d: 0.96, h: 0.78, top: 0.78, t: 0.016, legs: 'trap', c: '#d2b48c', fr: '#1e1e1e' },  // 2 вар.
+  akm_copter_el: { n: 'DX COPTER ELECTRIC', f: 'C', w: 1.75, d: 0.96, h: 0.75, top: 0.75, t: 0.016, hmax: 1.38, legs: 'tele', c: '#f2f2f2', fr: '#ecebe6' },  // 2 вар.
+  akm_arena: { n: 'DX ARENA', f: 'I', w: 1.5, d: 0.83, h: 0.8, top: 0.8, t: 0.022, legs: 'sq', c: '#c8a77a', fr: '#1e1e1e' },  // 2 вар.
+  akm_arena_el: { n: 'DX ARENA ELECTRIC', f: 'I', w: 1.5, d: 0.83, h: 0.75, top: 0.75, t: 0.022, hmax: 1.25, legs: 'tele', c: '#d2b48c', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ARENA
+  akm_arena_infinity: { n: 'DX ARENA INFINITY', f: 'I', w: 1.5, d: 0.83, h: 0.83, top: 0.83, t: 0.022, legs: 'sq', c: '#3a3d40', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ARENA
+  akm_arena_performance: { n: 'DX ARENA PERFORMANCE', f: 'I', w: 1.5, d: 0.83, h: 0.76, top: 0.76, t: 0.022, legs: 'sq', c: '#8b5a2b', fr: '#1e1e1e' },  // 2 вар.; ширина: семейство DX ARENA
+  akm_arena_plus: { n: 'DX ARENA PLUS', f: 'I', w: 1.5, d: 0.83, h: 1.21, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#d2b48c', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ARENA
+  akm_arena_sport: { n: 'DX ARENA SPORT', f: 'I', w: 1.5, d: 0.92, h: 0.98, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#9a9a95', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ARENA
+  akm_arena_sport_el: { n: 'DX ARENA SPORT ELECTRIC', f: 'I', w: 1.5, d: 0.92, h: 0.98, top: 0.75, t: 0.022, hmax: 1.28, legs: 'tele', st: ['stand'], c: '#9a9a95', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ARENA
+  akm_arena_woodwork_lux: { n: 'DX ARENA WOODWORK LUX', f: 'I', w: 1.5, d: 0.83, h: 0.76, top: 0.76, t: 0.04, legs: 'sq', c: '#5c3a21', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ARENA
+  akm_arena_woodwork_lux_el: { n: 'DX ARENA WOODWORK LUX ELECTRIC', f: 'I', w: 1.5, d: 0.83, h: 0.75, top: 0.75, t: 0.04, hmax: 1.25, legs: 'tele', c: '#d9b98a', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ARENA
+  akm_bekant_liner: { n: 'DX BEKANT LINER', f: 'I', w: 2, d: 0.8, h: 0.76, top: 0.76, t: 0.022, legs: 'sq', c: '#3a3d40', fr: '#1e1e1e' },  // 2 вар.
+  akm_bekant_liner_double_el: { n: 'BEKANT LINER DOUBLE ELECTRIC', f: 'I', w: 2, d: 0.9, h: 0.75, top: 0.75, t: 0.022, hmax: 1.32, legs: 'tele', c: '#d2b48c', fr: '#1e1e1e' },  // 2 вар.; ширина: семейство BEKANT LINER
+  akm_bekant_liner_el: { n: 'DX BEKANT LINER ELECTRIC', f: 'I', w: 2, d: 0.8, h: 0.75, top: 0.75, t: 0.022, hmax: 1.32, legs: 'tele', c: '#9a9a95', fr: '#1e1e1e' },  // 2 вар.; ширина: семейство DX BEKANT LINER
+  akm_bekant_liner_plus: { n: 'DX BEKANT LINER PLUS', f: 'I', w: 2, d: 0.8, h: 0.76, top: 0.76, t: 0.022, legs: 'sq', c: '#8b5a2b', fr: '#1e1e1e' },  // 4 вар.; ширина: семейство DX BEKANT LINER
+  akm_carbon_el: { n: 'DX CARBON ELECTRIC', f: 'I', w: 1.2, d: 0.75, h: 0.77, top: 0.77, t: 0.022, hmax: 0.77, legs: 'tele', c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_carbon_lite_el: { n: 'DX CARBON LITE ELECTRIC', f: 'I', w: 1.2, d: 0.75, h: 0.74, top: 0.74, t: 0.022, hmax: 0.74, legs: 'tele', c: '#b22222', fr: '#1e1e1e' },  // 2 вар.; ширина: типичная
+  akm_colizeum: { n: 'DX COLIZEUM', f: 'I', w: 1.2, d: 0.85, h: 0.76, top: 0.76, t: 0.022, legs: 'sq', c: '#c8a77a', fr: '#1e1e1e' },  // 2 вар.; ширина: типичная
+  akm_comfort: { n: 'DX COMFORT', f: 'I', w: 1.2, d: 0.85, h: 0.75, top: 0.75, t: 0.022, legs: 'sq', c: '#c8a77a', fr: '#1e1e1e' },  // 3 вар.; ширина: типичная
+  akm_comfort_big: { n: 'DX COMFORT BIG', f: 'I', w: 1.2, d: 0.85, h: 1.49, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#f2f2f2', fr: '#1e1e1e' },  // 3 вар.; ширина: типичная
+  akm_comfort_big_raptor: { n: 'DX COMFORT BIG RAPTOR', f: 'I', w: 1.2, d: 0.85, h: 1.52, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#d2b48c', fr: '#1e1e1e' },  // 2 вар.; ширина: типичная
+  akm_comfort_el: { n: 'DX COMFORT ELECTRIC', f: 'I', w: 1.2, d: 0.85, h: 0.75, top: 0.75, t: 0.022, hmax: 1.25, legs: 'tele', c: '#4b3621', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_comfort_raptor: { n: 'DX COMFORT RAPTOR', f: 'I', w: 1.2, d: 0.85, h: 0.78, top: 0.78, t: 0.022, legs: 'sq', c: '#d2b48c', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_comfort_raptor_sport: { n: 'DX COMFORT RAPTOR SPORT', f: 'I', w: 1.2, d: 0.85, h: 0.91, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#ede3d1', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_comfort_sport: { n: 'DX COMFORT SPORT', f: 'I', w: 1.2, d: 0.85, h: 0.91, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#d2b48c', fr: '#1e1e1e' },  // 4 вар.; ширина: типичная
+  akm_constructor: { n: 'DX CONSTRUCTOR', f: 'I', w: 1.2, d: 0.93, h: 0.97, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#ede3d1', fr: '#1e1e1e' },  // 3 вар.; ширина: типичная
+  akm_elite_150_el: { n: 'DX ELITE 150 ELECTRIC', f: 'I', w: 1.5, d: 0.8, h: 0.75, top: 0.75, t: 0.04, hmax: 1.3, legs: 'tele', c: '#d9b98a', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ELITE 150
+  akm_elite_infinity: { n: 'DX ELITE INFINITY', f: 'I', w: 1.2, d: 0.8, h: 0.84, top: 0.84, t: 0.04, legs: 'sq', c: '#d9b98a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_elite_performance: { n: 'DX ELITE PERFORMANCE', f: 'I', w: 1.2, d: 0.8, h: 0.84, top: 0.84, t: 0.04, legs: 'sq', c: '#d9b98a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_elite_ultra_el: { n: 'DX ELITE ULTRA ELECTRIC', f: 'I', w: 1.2, d: 0.8, h: 0.75, top: 0.75, t: 0.04, hmax: 1.3, legs: 'tele', c: '#d9b98a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_enzo: { n: 'DX ENZO', f: 'I', w: 1.2, d: 0.84, h: 0.78, top: 0.78, t: 0.022, legs: 'sq', c: '#d2b48c', fr: '#1e1e1e' },  // 3 вар.; ширина: типичная
+  akm_enzo_f1: { n: 'DX ENZO F1', f: 'I', w: 1.2, d: 0.91, h: 0.9, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_evolution: { n: 'DX EVOLUTION', f: 'I', w: 1.2, d: 0.8, h: 0.75, top: 0.75, t: 0.022, legs: 'sq', c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_evolution_arena_plus: { n: 'DX EVOLUTION ARENA PLUS', f: 'I', w: 1.2, d: 0.8, h: 1.2, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#9a9a95', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_evolution_el: { n: 'DX EVOLUTION ELECTRIC', f: 'I', w: 1.2, d: 0.8, h: 0.75, top: 0.75, t: 0.022, hmax: 1.25, legs: 'tele', c: '#b22222', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_evolution_sport: { n: 'DX EVOLUTION SPORT', f: 'I', w: 1.2, d: 0.89, h: 0.75, top: 0.75, t: 0.022, legs: 'sq', c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_gladiator_performance: { n: 'DX GLADIATOR PERFORMANCE', f: 'I', w: 1.2, d: 0.86, h: 0.76, top: 0.76, t: 0.022, legs: 'sq', c: '#d2b48c', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_imperial_el: { n: 'IMPERIAL ELECTRIC', f: 'I', w: 1.2, d: 0.8, h: 0.75, top: 0.75, t: 0.04, hmax: 1.23, legs: 'tele', c: '#5c3a21', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_jaguar_arc: { n: 'DX JAGUAR ARC', f: 'I', w: 1.34, d: 0.92, h: 0.8, top: 0.8, t: 0.022, cut: 'arc', legs: 'sq', c: '#9a9a95', fr: '#1e1e1e' },  // 6 вар.
+  akm_jaguar_trap: { n: 'DX JAGUAR TRAP', f: 'I', w: 1.34, d: 0.92, h: 0.8, top: 0.8, t: 0.022, cut: 'trap', legs: 'sq', c: '#1e1e1e', fr: '#ecebe6' },  // 7 вар.
+  akm_legion_max: { n: 'DX LEGION MAX', f: 'I', w: 1.2, d: 0.9, h: 0.88, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_luna: { n: 'DX LUNA', f: 'I', w: 1.2, d: 0.88, h: 0.75, top: 0.75, t: 0.022, legs: 'sq', c: '#9a9a95', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_luna_133: { n: 'DX LUNA 133', f: 'I', w: 1.33, d: 0.84, h: 0.75, top: 0.75, t: 0.022, legs: 'sq', c: '#9a9a95', fr: '#1e1e1e' },  // 2 вар.
+  akm_luna_133_el: { n: 'DX LUNA 133 ELECTRIC', f: 'I', w: 1.33, d: 0.84, h: 0.75, top: 0.75, t: 0.022, hmax: 1.25, legs: 'tele', c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX LUNA 133
+  akm_luna_133_sport: { n: 'DX LUNA 133 SPORT', f: 'I', w: 1.33, d: 0.84, h: 0.88, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX LUNA 133
+  akm_luna_133_sport_el: { n: 'DX LUNA 133 SPORT ELECTRIC', f: 'I', w: 1.33, d: 0.84, h: 0.88, top: 0.75, t: 0.022, hmax: 1.38, legs: 'tele', st: ['stand'], c: '#9a9a95', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX LUNA 133
+  akm_luna_el: { n: 'DX LUNA ELECTRIC', f: 'I', w: 1.2, d: 0.88, h: 0.75, top: 0.75, t: 0.022, hmax: 1.25, legs: 'tele', c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_luna_sport: { n: 'DX LUNA SPORT', f: 'I', w: 1.2, d: 0.88, h: 0.88, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#b22222', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_luna_sport_el: { n: 'DX LUNA SPORT ELECTRIC', f: 'I', w: 1.2, d: 0.88, h: 0.88, top: 0.75, t: 0.022, hmax: 1.38, legs: 'tele', st: ['stand'], c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_max_comfort_sport: { n: 'DX MAX COMFORT SPORT', f: 'I', w: 1.2, d: 0.85, h: 0.88, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#ede3d1', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_monaco: { n: 'DX MONACO', f: 'I', w: 1.2, d: 0.83, h: 0.77, top: 0.77, t: 0.022, legs: 'trap', c: '#1e1e1e', fr: '#ecebe6' },  // 7 вар.; ширина: типичная
+  akm_monaco_arena: { n: 'DX MONACO ARENA', f: 'I', w: 1.2, d: 0.83, h: 0.8, top: 0.8, t: 0.022, legs: 'sq', c: '#c8a77a', fr: '#ecebe6' },  // 2 вар.; ширина: типичная
+  akm_monaco_el: { n: 'DX MONACO ELECTRIC', f: 'I', w: 1.2, d: 0.83, h: 0.75, top: 0.75, t: 0.022, hmax: 1.33, legs: 'tele', c: '#4b3621', fr: '#ecebe6' },  // 1 вар.; ширина: типичная
+  akm_monarch_el: { n: 'DX MONARCH ELECTRIC', f: 'I', w: 1.2, d: 0.9, h: 0.75, top: 0.75, t: 0.04, hmax: 1.29, legs: 'tele', c: '#b08a5a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_mustang: { n: 'DX MUSTANG', f: 'I', w: 1.2, d: 0.67, h: 0.84, top: 0.84, t: 0.022, legs: 'sq', c: '#d2b48c', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_panther: { n: 'DX PANTHER', f: 'I', w: 1.2, d: 0.94, h: 0.82, top: 0.82, t: 0.022, legs: 'sq', c: '#7cb342', fr: '#1e1e1e' },  // 2 вар.; ширина: типичная
+  akm_phantom_arena: { n: 'DX PHANTOM ARENA', f: 'I', w: 1.2, d: 0.92, h: 0.75, top: 0.75, t: 0.022, legs: 'sq', c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_phantom_el: { n: 'DX PHANTOM ELECTRIC', f: 'I', w: 1.2, d: 0.92, h: 0.75, top: 0.75, t: 0.022, hmax: 1.22, legs: 'tele', c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_pro: { n: 'DX PRO', f: 'I', w: 1.2, d: 0.92, h: 0.75, top: 0.75, t: 0.022, legs: 'sq', c: '#1e1e1e', fr: '#1e1e1e' },  // 2 вар.; ширина: типичная
+  akm_pro_big: { n: 'DX PRO BIG', f: 'I', w: 1.4, d: 0.92, h: 1.48, top: 0.75, t: 0.022, cut: 'trap', dn: 3, legs: 'sq', st: ['tumba', 'stand'], c: '#f2f2f2', fr: '#1e1e1e' },  // 2 вар.
+  akm_pro_max: { n: 'DX PRO MAX', f: 'I', w: 1.2, d: 0.92, h: 0.88, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_pro_sport: { n: 'DX PRO SPORT', f: 'I', w: 1.2, d: 0.92, h: 0.88, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#f2f2f2', fr: '#1e1e1e' },  // 2 вар.; ширина: типичная
+  akm_puma: { n: 'DX PUMA', f: 'I', w: 1.2, d: 0.94, h: 0.81, top: 0.81, t: 0.022, legs: 'sq', c: '#9a9a95', fr: '#ecebe6' },  // 6 вар.; ширина: типичная
+  akm_rocket: { n: 'DX ROCKET', f: 'I', w: 0.88, d: 0.78, h: 1.35, top: 0.75, t: 0.022, legs: 'sq', st: ['rack'], c: '#c8a77a', fr: '#1e1e1e' },  // 2 вар.
+  akm_start_arena_plus: { n: 'DX START ARENA PLUS', f: 'I', w: 1.2, d: 0.7, h: 1.2, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_start_el: { n: 'DX START ELECTRIC', f: 'I', w: 1.2, d: 0.7, h: 0.75, top: 0.75, t: 0.022, hmax: 1.28, legs: 'tele', c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_turbo: { n: 'DX TURBO', f: 'I', w: 1, d: 0.82, h: 2, top: 0.75, t: 0.022, legs: 'panel', st: ['pull', 'rack'], c: '#c8a77a', fr: '#1e1e1e' },  // 2 вар.
+  akm_ultragrip_el: { n: 'ULTRAGRIP ELECTRIC', f: 'I', w: 1.2, d: 0.75, h: 0.75, top: 0.75, t: 0.04, hmax: 1.25, legs: 'tele', c: '#5c3a21', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_ultragrip_infinity: { n: 'ULTRAGRIP INFINITY', f: 'I', w: 1.2, d: 0.75, h: 0.83, top: 0.83, t: 0.04, legs: 'sq', c: '#5c3a21', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_ultragrip_smart: { n: 'ULTRAGRIP SMART', f: 'I', w: 1.2, d: 0.75, h: 0.84, top: 0.84, t: 0.04, legs: 'sq', c: '#d9b98a', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
+  akm_uno: { n: 'DX UNO', f: 'I', w: 1.2, d: 0.71, h: 0.77, top: 0.77, t: 0.022, legs: 'trap', c: '#c8a77a', fr: '#ecebe6' },  // 7 вар.; ширина: типичная
+  akm_uno_arena: { n: 'DX UNO ARENA', f: 'I', w: 1.2, d: 0.71, h: 0.9, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#8b5a2b', fr: '#ecebe6' },  // 2 вар.; ширина: типичная
+  akm_uno_el: { n: 'DX UNO ELECTRIC', f: 'I', w: 1.2, d: 0.71, h: 0.75, top: 0.75, t: 0.022, hmax: 1.31, legs: 'tele', c: '#d9b98a', fr: '#1e1e1e' },  // 3 вар.; ширина: типичная
+  akm_vegas: { n: 'DX VEGAS', f: 'I', w: 1.45, d: 0.8, h: 0.77, top: 0.77, t: 0.016, legs: 'trap', c: '#f2f2f2', fr: '#1e1e1e' },  // 5 вар.
+  akm_vegas_arena: { n: 'DX VEGAS ARENA', f: 'I', w: 1.45, d: 0.8, h: 0.9, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#f2f2f2', fr: '#1e1e1e' },  // 3 вар.; ширина: семейство DX VEGAS
+  akm_vegas_el: { n: 'DX VEGAS ELECTRIC', f: 'I', w: 1.45, d: 0.8, h: 0.75, top: 0.75, t: 0.022, hmax: 1.33, legs: 'tele', c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX VEGAS
+  akm_vegas_max: { n: 'DX VEGAS MAX', f: 'I', w: 1.45, d: 0.8, h: 0.97, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#4b3621', fr: '#ecebe6' },  // 2 вар.; ширина: семейство DX VEGAS
+  akm_zeus: { n: 'DX ZEUS', f: 'I', w: 1.2, d: 0.68, h: 0.8, top: 0.8, t: 0.022, legs: 'sq', c: '#d2b48c', fr: '#ecebe6' },  // 1 вар.; ширина: типичная
+};
+// Плита столешницы по контуру в плане: точки [x, z], толщина t вверх от y.
+function slab(b, pts, y, t, m) {
+  const s = new THREE.Shape();
+  pts.forEach(([x, z], i) => (i ? s.lineTo(x, -z) : s.moveTo(x, -z)));
+  const g = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false });
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, y, 0);
+  return b.finish(new THREE.Mesh(g, m));
+}
+// Опора в своей плоскости, как zammLeg: u вдоль пролёта L, y вверх до H.
+function akmLeg(b, kind, L, H, at, m, swap = false) {
+  if (kind === 'trap') return zammLeg(b, 'trap', L, H, at, m, swap);
+  const bar = (u1, y1, u2, y2, p) => beam(b, at(u1, y1), at(u2, y2), p, p, m);
+  if (kind === 'tele') {                         // лапа на полу, колонна из двух труб (вторая выдвигается), траверса под столешницей
+    bar(-L / 2, 0.025, L / 2, 0.025, 0.05);
+    bar(0, 0.05, 0, H * 0.5, 0.08);
+    bar(0, H * 0.5, 0, H - 0.04, 0.06);
+    bar(-L / 2, H - 0.02, L / 2, H - 0.02, 0.04);
+    return;
+  }
+  const P = 0.045, e = L / 2 - P / 2;            // sq: две стойки, полоз и верхняя перемычка
+  bar(-e, 0, -e, H, P); bar(e, 0, e, H, P);
+  bar(-L / 2, P / 2, L / 2, P / 2, P); bar(-L / 2, H - P / 2, L / 2, H - P / 2, P);
+}
+function akmDesk(b, w, d, h, s) {
+  const sx = s.side || 1, X = (x) => sx * x, mir = (pts) => pts.map(([x, z]) => [X(x), z]);
+  const box = (W, H, D, x, y, z, m = b.m) => b.box(W, H, D, X(x), y, z, m);
+  const t = s.t || 0.022, ty = Math.max(0.1, h * s.top / s.h), uy = ty - t, gap = 0.004;
+  const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, st = s.st || [];
+  const fm = std(s.fr), dark = std(new THREE.Color(s.c).multiplyScalar(0.8));
+  const along = (xc, zc) => (u, y) => [X(xc), y, zc + u], across = (xc, zc) => (u, y) => [X(xc + u), y, zc];
+  const e = 0.06, H = uy;
+  // тумба: корпус от пола до столешницы и фасады ящиков; face 'z' — фасад вперёд, 'x' — внутрь Г (к −x)
+  const tumba = (xc, zc, tw, td, n, face = 'z') => {
+    box(tw, uy, td, xc, 0, zc, dark);
+    const fh = (uy - 0.03) / n;
+    for (let j = 0; j < n; j++) {
+      const y = 0.02 + j * fh;
+      if (face === 'z') box(tw - 0.02, fh - 0.006, 0.016, xc, y, zc + td / 2 + 0.008);
+      else box(0.016, fh - 0.006, td - 0.02, xc - tw / 2 - 0.008, y, zc);
+    }
+  };
+  const stand = (xc, zb, sw, sd) => {            // надставка под монитор у задней кромки: стенки, полка, при высокой — средняя полка
+    const sh = h - ty;
+    if (sh < 0.03) return;
+    box(sw, 0.018, sd, xc, h - 0.018, zb + sd / 2);
+    for (const k of [-1, 1]) box(0.018, sh - 0.018, sd, xc + k * (sw / 2 - 0.009), ty, zb + sd / 2, b.m2);
+    if (sh > 0.35) box(sw - 0.036, 0.018, sd, xc, ty + sh * 0.45, zb + sd / 2);
+  };
+  if (s.f === 'I' || s.f === 'C') {
+    // ── столешница
+    let pts;
+    if (s.f === 'C') {                           // трапеция, перед уже, по центру полукруглый вырез
+      const fw = w * 0.32, r = Math.min(0.28, fw * 0.6, d * 0.35), arc = [];
+      for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI; arc.push([r * Math.cos(a), z1 - r * Math.sin(a)]); }
+      pts = [[x0, z0], [x1, z0], [fw, z1], ...arc, [-fw, z1]];
+    } else {
+      const nd = Math.min(0.1, d * 0.15), ow = Math.min(0.3, w * 0.25), cut = [];
+      if (s.cut === 'trap') cut.push([ow, z1], [ow * 0.6, z1 - nd], [-ow * 0.6, z1 - nd], [-ow, z1]);
+      if (s.cut === 'arc') for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI; cut.push([ow * Math.cos(a), z1 - nd * Math.sin(a)]); }
+      pts = [[x0, z0], [x1, z0], [x1, z1], ...cut, [x0, z1]];
+    }
+    slab(b, pts, uy, t, b.m);
+    // ── опоры: по краям (у COPTER — под узким передом), справа их заменяет тумба
+    const lx = s.f === 'C' ? w * 0.32 - e : w / 2 - e, L = d - 0.1;
+    const right = st.includes('tumba'), tw = Math.min(0.42, w * 0.3), td = d - 0.12;
+    if (s.legs === 'panel') for (const k of [-1, 1]) box(0.018, uy, d - 0.04, k * (w / 2 - 0.009), 0, 0, b.m2);
+    else {
+      akmLeg(b, s.legs, L, H, along(-lx, 0), fm);
+      if (!right) akmLeg(b, s.legs, L, H, along(lx, 0), fm);
+      const xr = right ? x1 - 0.02 - tw : lx;
+      box(xr + lx, 0.04, 0.04, (xr - lx) / 2, uy - 0.04, z0 + 0.06, fm);   // задняя царга
+    }
+    if (right) tumba(x1 - 0.02 - tw / 2, z0 + 0.04 + td / 2, tw, td, s.dn || 3);
+    if (st.includes('stand')) stand(0, z0 + 0.02, Math.min(w * 0.8, w - 0.1), Math.min(0.26, d * 0.32));
+    if (st.includes('pull')) box(w - 0.036, 0.02, d * 0.85, 0, uy - 0.09, z0 + 0.02 + d * 0.425, b.m3);   // выдвижная столешница между боковинами
+    if (st.includes('rack')) {                   // стеллаж-стойка во всю ширину у задней кромки до верха h
+      const rh = h - ty, rd = Math.min(0.3, d * 0.4), n = Math.max(1, Math.round(rh / 0.4));
+      for (const k of [-1, 1]) box(0.018, rh, rd, k * (w / 2 - 0.009), ty, z0 + rd / 2, b.m2);
+      for (let j = 1; j <= n; j++) box(w - 0.036, 0.018, rd, 0, ty + j * (rh - 0.018) / n, z0 + rd / 2);
+    }
+    return;
+  }
+  // ── Г и П: основное крыло вдоль задней стороны на всю ширину, боковые вперёд (у П — с обеих сторон)
+  const U = s.f === 'U', A = Math.min(s.A, d * 0.8), S = Math.min(s.S, w * (U ? 0.3 : 0.45)), zA = z0 + A;
+  if (U) {
+    slab(b, [[x0, z0], [x0 + S, z0], [x0 + S, z1], [x0, z1]], uy, t, b.m);
+    slab(b, [[x0 + S + gap, z0], [x1 - S - gap, z0], [x1 - S - gap, zA], [x0 + S + gap, zA]], uy, t, b.m);
+    slab(b, [[x1 - S, z0], [x1, z0], [x1, z1], [x1 - S, z1]], uy, t, b.m);
+  } else if (s.parts === 3) {                    // составная: левая часть, угол, боковое крыло
+    slab(b, mir([[x0, z0], [x1 - S - gap, z0], [x1 - S - gap, zA], [x0, zA]]), uy, t, b.m);
+    slab(b, mir([[x1 - S, z0], [x1, z0], [x1, zA], [x1 - S, zA]]), uy, t, b.m);
+    slab(b, mir([[x1 - S, zA + gap], [x1, zA + gap], [x1, z1], [x1 - S, z1]]), uy, t, b.m);
+  } else {
+    const c = Math.min(0.3, (d - A) * 0.6, (w - S) * 0.5);
+    const inner = s.cut === 'diag' ? [] : s.cut === 'corner' ? [[x1 - S, zA + c], [x1 - S - c, zA]] : [[x1 - S, zA]];
+    slab(b, mir([[x0, z0], [x1, z0], [x1, z1], [x1 - S, z1], ...inner, [x0, zA]]), uy, t, b.m);
+  }
+  const dn = s.dn || 3, tw = Math.max(0.08, Math.min(0.42, (w - 2 * S) * 0.45)), tdA = Math.max(0.1, A - 0.08);
+  const left = st.includes('tumba'), front = st.includes('tumbaS'), corner = st.includes('corner') && !U;
+  // опоры
+  if (U) {
+    for (const k of [-1, 1]) {
+      akmLeg(b, s.legs, S - 0.1, H, across(k * (w / 2 - S / 2), z1 - e), fm, true);
+      beam(b, [k * (w / 2 - e), 0, z0 + e], [k * (w / 2 - e), H, z0 + e], 0.045, 0.045, fm);
+      box(0.04, 0.04, d - 2 * e, k * (w / 2 - e), uy - 0.04, 0, fm);
+    }
+    box(w - 2 * e, 0.04, 0.04, 0, uy - 0.04, z0 + e, fm);
+  } else {
+    if (left) tumba(x0 + 0.02 + tw / 2, z0 + 0.02 + tdA / 2, tw, tdA, dn);
+    else akmLeg(b, s.legs, A - 0.1, H, along(x0 + e, z0 + A / 2), fm);
+    const tdS = Math.max(0.1, Math.min(0.6, d - A - 0.06)), twS = Math.max(0.1, S - 0.06);
+    if (front) tumba(x1 - S / 2, z1 - 0.02 - tdS / 2, twS, tdS, dn, 'x');
+    else akmLeg(b, s.legs, S - 0.1, H, across(x1 - S / 2, z1 - e), fm, true);
+    if (corner) {                                // угловой стеллаж: боковины, задняя стенка, полки
+      const cw = Math.max(0.1, Math.min(S, A) - 0.04), cx = x1 - 0.02 - cw / 2, cz = z0 + 0.02 + cw / 2;
+      for (const k of [-1, 1]) box(0.018, uy, cw, cx + k * (cw / 2 - 0.009), 0, cz, b.m2);
+      box(cw - 0.036, uy, 0.012, cx, 0, z0 + 0.026, b.m2);
+      for (const y of [0.04, uy * 0.36, uy * 0.68]) box(cw - 0.036, 0.016, cw - 0.012, cx, y, cz + 0.006, s.legs === 'sq' ? fm : b.m2);
+    } else if (s.legs === 'tele') {              // угловая колонна с квадратной лапой
+      box(0.12, 0.03, 0.12, x1 - e, 0, z0 + e, fm);
+      beam(b, [X(x1 - e), 0.03, z0 + e], [X(x1 - e), H * 0.5, z0 + e], 0.08, 0.08, fm);
+      beam(b, [X(x1 - e), H * 0.5, z0 + e], [X(x1 - e), H, z0 + e], 0.06, 0.06, fm);
+    } else beam(b, [X(x1 - e), 0, z0 + e], [X(x1 - e), H, z0 + e], 0.045, 0.045, fm);
+    box(w - 2 * e, 0.04, 0.04, 0, uy - 0.04, z0 + e, fm);                 // царги: вдоль задней стороны и вдоль бокового крыла
+    box(0.04, 0.04, d - 2 * e, x1 - e, uy - 0.04, 0, fm);
+  }
+  const f0 = U ? x0 + S : x0, f1 = x1 - S, fc = (f0 + f1) / 2, fw = f1 - f0;
+  if (st.includes('stand')) stand(fc, z0 + 0.02, Math.min(1.0, fw * 0.75), Math.min(0.26, A * 0.4));
+  if (st.includes('drawer')) {                   // подвесной ящик под основным крылом у левого края
+    const dw = Math.min(0.4, fw * 0.4), dd = Math.max(0.1, A - 0.12), xc = f0 + 0.1 + dw / 2;
+    box(dw, 0.12, dd, xc, uy - 0.12, z0 + 0.06 + dd / 2, b.m2);
+    box(Math.min(0.14, dw * 0.4), 0.014, 0.016, xc, uy - 0.06, z0 + 0.06 + dd + 0.008, fm);
+  }
+}
+for (const type in AKM) BUILD[type] = (b, w, d, h) => akmDesk(b, w, d, h, AKM[type]);
 
 // Размеры в метрах: w — ширина, d — глубина, h — высота, y — высота от пола.
 export const CATALOG = [
@@ -974,12 +1225,14 @@ export const CATALOG = [
   { type: 'mirror', name: 'Зеркало', w: 0.6, d: 0.03, h: 1.5, y: 0.3, color: '#3a332b' },
   { type: 'human', name: 'Человек', w: 0.5, d: 0.3, h: 1.75, color: '#e6cfa3' },
 ];
+for (const [type, s] of Object.entries(AKM)) CATALOG.push({ type, name: s.n, w: s.w, d: s.d, h: s.h, color: s.c });
 
 export const CATS = [['all', 'Всё'], ['seat', 'Стулья'], ['table', 'Столы'], ['bed', 'Кровати'], ['store', 'Шкафы'], ['shelf', 'Полки'],
-  ['tech', 'Техника'], ['plumb', 'Сантехника'], ['wall', 'Перегородки'], ['window', 'Окна'], ['door', 'Двери'], ['decor', 'Декор']];
+  ['tech', 'Техника'], ['plumb', 'Сантехника'], ['wall', 'Перегородки'], ['window', 'Окна'], ['door', 'Двери'], ['decor', 'Декор'],
+  ['akm', 'АКМ'], ['kranz', 'Kranz'], ['zamm', 'ZAMM']];
 const CAT_OF = {
   seat: ['stool', 'chair', 'barstool', 'officechair', 'bench', 'pouf', 'armchair', 'recliner', 'sofa', 'cornersofa'],
-  table: ['table', 'exttable', 'booktable', 'coffeetable', 'roundtable', 'desk', ...Object.keys(DESK)],
+  table: ['table', 'exttable', 'booktable', 'coffeetable', 'roundtable', 'desk'],
   bed: ['bed', 'bed1', 'bunk'],
   store: ['wardrobe', 'dresser', 'nightstand', 'sideboard', 'tvstand', 'chest', 'kitchen', 'wallcabinet', 'box'],
   shelf: ['shelf', 'lowshelf', 'wallshelf'],
@@ -989,6 +1242,10 @@ const CAT_OF = {
   window: ['window', 'window1', 'window3', 'panorama', 'roundwindow'],
   door: ['door', 'door2', 'slidedoor', 'balcony'],
   decor: ['plant', 'ficus', 'palm', 'sansev', 'cactus', 'flowers', 'rug', 'roundrug', 'picture', 'mirror', 'human'],
+  // компьютерные столы по магазинам и брендам (типы прежних столов Kranz и ZAMM не менялись — старые проекты открываются)
+  akm: Object.keys(AKM),
+  kranz: Object.keys(DESK).filter((t) => t.startsWith('kranz_')),
+  zamm: Object.keys(DESK).filter((t) => t.startsWith('zamm_')),
 };
 // На эти предметы ничего не ставится; ковры лежат только на полу.
 export const NOSUP_T = ['door2', 'slidedoor', 'balcony', 'opening', 'arch', 'window1', 'window3', 'panorama', 'roundwindow',
@@ -1000,8 +1257,8 @@ CATALOG.sort((a, b) => { const o = Object.values(CAT_OF).flat(); return o.indexO
 for (const d of CATALOG) d.cat = Object.keys(CAT_OF).find((k) => CAT_OF[k].includes(d.type)) || 'decor';
 // У каждого раздела свой главный оттенок: по цвету сразу видно, к чему относится предмет.
 export const CAT_COLOR = { seat: '#7f9bb5', table: '#c8a27a', bed: '#b48a9c', store: '#e9e4da', shelf: '#d9a441', tech: '#8f979e',
-  plumb: '#9fd0d6', wall: '#c9c2b6', window: '#a8cbe0', door: '#a9745a', decor: '#5f8f4e' };
-const OWN_COLOR = new Set(['human', 'rug', 'roundrug', 'picture', 'mirror', 'flowers', 'tv', ...Object.keys(DESK)]);   // у этих цвет свой, по смыслу (столы Kranz и ZAMM — цвет столешницы из данных)
+  plumb: '#9fd0d6', wall: '#c9c2b6', window: '#a8cbe0', door: '#a9745a', decor: '#5f8f4e', akm: '#9fa79a', kranz: '#7d7468', zamm: '#b9a88f' };
+const OWN_COLOR = new Set(['human', 'rug', 'roundrug', 'picture', 'mirror', 'flowers', 'tv', ...Object.keys(DESK), ...Object.keys(AKM)]);   // у этих цвет свой, по смыслу (столы АКМ, Kranz и ZAMM — цвет столешницы из данных)
 for (const d of CATALOG) if (!OWN_COLOR.has(d.type)) d.color = CAT_COLOR[d.cat] || d.color;
 
 export function fillBlank(group, type, w, d, h, color, open, pose, p) {
