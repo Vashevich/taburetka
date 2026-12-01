@@ -971,10 +971,10 @@ export const AKM = {
   akm_jaguar_trap: { n: 'DX JAGUAR TRAP', f: 'I', w: 1.34, d: 0.92, h: 0.8, top: 0.8, t: 0.022, cut: 'trap', legs: 'sq', c: '#1e1e1e', fr: '#ecebe6' },  // 7 вар.
   akm_legion_max: { n: 'DX LEGION MAX', f: 'I', w: 1.2, d: 0.9, h: 0.88, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
   akm_luna: { n: 'DX LUNA', f: 'I', w: 1.2, d: 0.88, h: 0.75, top: 0.75, t: 0.022, legs: 'sq', c: '#9a9a95', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
-  akm_luna_133: { n: 'DX LUNA 133', f: 'I', w: 1.33, d: 0.84, h: 0.75, top: 0.75, t: 0.022, legs: 'sq', c: '#9a9a95', fr: '#1e1e1e' },  // 2 вар.
-  akm_luna_133_el: { n: 'DX LUNA 133 ELECTRIC', f: 'I', w: 1.33, d: 0.84, h: 0.75, top: 0.75, t: 0.022, hmax: 1.25, legs: 'tele', c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX LUNA 133
-  akm_luna_133_sport: { n: 'DX LUNA 133 SPORT', f: 'I', w: 1.33, d: 0.84, h: 0.88, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX LUNA 133
-  akm_luna_133_sport_el: { n: 'DX LUNA 133 SPORT ELECTRIC', f: 'I', w: 1.33, d: 0.84, h: 0.88, top: 0.75, t: 0.022, hmax: 1.38, legs: 'tele', st: ['stand'], c: '#9a9a95', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX LUNA 133
+  akm_luna_133: { n: 'DX LUNA 133', f: 'I', w: 1.33, d: 0.84, h: 0.75, top: 0.75, t: 0.022, cut: 'trap', legs: 'sq', c: '#9a9a95', fr: '#1e1e1e' },  // 2 вар.
+  akm_luna_133_el: { n: 'DX LUNA 133 ELECTRIC', f: 'I', w: 1.33, d: 0.84, h: 0.75, top: 0.75, t: 0.022, hmax: 1.25, cut: 'trap', legs: 'tele', c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX LUNA 133
+  akm_luna_133_sport: { n: 'DX LUNA 133 SPORT', f: 'I', w: 1.33, d: 0.84, h: 0.88, top: 0.75, t: 0.022, cut: 'trap', legs: 'sq', st: ['stand'], c: '#c8a77a', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX LUNA 133
+  akm_luna_133_sport_el: { n: 'DX LUNA 133 SPORT ELECTRIC', f: 'I', w: 1.33, d: 0.84, h: 0.88, top: 0.75, t: 0.022, hmax: 1.38, cut: 'trap', legs: 'tele', st: ['stand'], c: '#9a9a95', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX LUNA 133
   akm_luna_el: { n: 'DX LUNA ELECTRIC', f: 'I', w: 1.2, d: 0.88, h: 0.75, top: 0.75, t: 0.022, hmax: 1.25, legs: 'tele', c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
   akm_luna_sport: { n: 'DX LUNA SPORT', f: 'I', w: 1.2, d: 0.88, h: 0.88, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#b22222', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
   akm_luna_sport_el: { n: 'DX LUNA SPORT ELECTRIC', f: 'I', w: 1.2, d: 0.88, h: 0.88, top: 0.75, t: 0.022, hmax: 1.38, legs: 'tele', st: ['stand'], c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.; ширина: типичная
