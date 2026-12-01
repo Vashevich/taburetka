@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=PT+Mono&family=PT+Sans:wght@400;700&family=PT+Serif:ital,wght@0,400;1,400&display=swap">
-<link rel="stylesheet" href="style.css?v=83">
+<link rel="stylesheet" href="style.css?v=84">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -27,6 +27,7 @@
   <div class="grp">
     <button id="btnUndo" class="ib" title="Отменить (Ctrl+Z)" aria-label="Отменить">↶</button>
     <button id="btnRedo" class="ib" title="Вернуть (Ctrl+Y)" aria-label="Вернуть">↷</button>
+    <button id="btnReload" class="ib" title="Обновить приложение до последней версии" aria-label="Обновить">⟳</button>
   </div>
   <div class="seg" role="group" aria-label="Вид">
     <button id="btn3d" class="on">3D</button>
@@ -163,6 +164,7 @@
     <button data-xr="del">Удалить</button>
     <button data-xr="mini">Макет</button>
     <button data-xr="anchor">Переставить</button>
+    <button data-xr="reload" title="Обновить приложение до последней версии">⟳</button>
     <button data-xr="exit">Выход</button>
   </div>
 </div>
@@ -175,7 +177,7 @@
 <div id="toast" hidden></div>
 <input id="fileProject" type="file" accept=".json,application/json" hidden>
 
-<script type="module" src="js/app.js?v=83"></script>
+<script type="module" src="js/app.js?v=84"></script>
 <noscript>Для работы приложения нужен JavaScript.</noscript>
 </body>
 </html>

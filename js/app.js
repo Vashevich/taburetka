@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
-import { CATALOG, CATS, fillBlank, applyAct, EDGE, NOSUP_T, RUGS, EMBED_T, seatOf, partsOf, CAT_COLOR } from './furniture.js?v=83';
+import { CATALOG, CATS, fillBlank, applyAct, EDGE, NOSUP_T, RUGS, EMBED_T, seatOf, partsOf, CAT_COLOR } from './furniture.js?v=84';
 
 const STORE = 'taburetka.project.v1';
 
@@ -2297,6 +2297,7 @@ if (innerWidth <= 640) $('#props').classList.add('compact');
 for (const b of $$('#tools [data-tool]')) b.onclick = () => setTool(b.dataset.tool);
 $('#btnUndo').onclick = undo;
 $('#btnRedo').onclick = redo;
+$('#btnReload').onclick = () => reloadApp();
 $('#btn3d').onclick = () => setView('3d');
 $('#btnPlan').onclick = () => setView('plan');
 
@@ -2519,7 +2520,7 @@ addEventListener('keydown', (e) => {
 });
 
 // ───────────────────────── WebXR: VR и AR ─────────────────────────
-const xr = { kind: null, env: false, next: null, session: null, mode: null, anchored: true, mini: false, hit: null, aim: null, saved: null, refType: 'local-floor' };
+const xr = { kind: null, env: false, next: null, session: null, mode: null, anchored: true, mini: false, hit: null, aim: null, saved: null, refType: 'local-floor', reload: false };
 const xray = new THREE.Raycaster();
 const reticle = new THREE.Mesh(new THREE.RingGeometry(0.09, 0.115, 40).rotateX(-Math.PI / 2),
   new THREE.MeshBasicMaterial({ color: 0xa61e1e, depthTest: false, transparent: true }));
@@ -2610,10 +2611,11 @@ function vmDraw() {
   icon('M4 6h16v3H4zM6 9l-1.5 11M18 9l1.5 11M7 15h10', 16, 20, 2, RED, 2.4);
   x.fillStyle = INK; x.font = `700 22px ${FONT}`; x.textAlign = 'left';
   x.fillText('ТАБУРЕТКА', 70, 45);
-  btn(222, 16, 56, 56, 'undo', '↶', { font: 28, off: !undoStack.length });
-  btn(284, 16, 56, 56, 'redo', '↷', { font: 28, off: !redoStack.length });
-  btn(352, 16, 168, 56, 'env', 'Окружение', { on: xr.env, off: xr.mode !== 'ar', font: 20 });
-  btn(528, 16, 112, 56, 'mini', 'Макет', { on: xr.mini, font: 20 });
+  btn(206, 16, 56, 56, 'undo', '↶', { font: 28, off: !undoStack.length });
+  btn(268, 16, 56, 56, 'redo', '↷', { font: 28, off: !redoStack.length });
+  btn(332, 16, 136, 56, 'env', 'Окружение', { on: xr.env, off: xr.mode !== 'ar', font: 20 });
+  btn(476, 16, 96, 56, 'mini', 'Макет', { on: xr.mini, font: 20 });
+  btn(580, 16, 56, 56, 'reload', '⟳', { font: 28 });
   btn(648, 16, 56, 56, 'exit', '✕', { fg: RED });
 
   // каталог болванок
@@ -2774,6 +2776,7 @@ function vmAction(act) {
   else if (k === 'redo') redo();
   else if (k === 'mini') setMini(!xr.mini);
   else if (k === 'exit') xr.session?.end();
+  else if (k === 'reload') reloadApp();
   else if (k === 'env' && xr.mode === 'ar') { xr.env = !xr.env; updateXRVis(); }
   else if (k === 'cat') { vm.cat = v; vm.page = 0; }
   vm.dirty = true;
@@ -3109,6 +3112,7 @@ function onXREnd() {
   setTimeout(() => { resize(); updateProps(); }, 60);
   const next = xr.next;
   xr.next = null;
+  if (xr.reload) { xr.reload = false; reloadApp(); return; }   // «Обновить» из меню в шлеме
   if (next) startXR(next);              // переключение VR ⇄ AR из меню в шлеме
 }
 $('#xr-overlay').addEventListener('beforexrselect', (e) => { if (e.target !== e.currentTarget) e.preventDefault(); });
@@ -3124,6 +3128,7 @@ $('#xrBar').onclick = (e) => {
   else if (a === 'mini') setMini(!xr.mini);
   else if (a === 'anchor') { xr.anchored = false; select(null); updateXRVis(); updateXRHint(); }
   else if (a === 'exit') xr.session?.end();
+  else if (a === 'reload') reloadApp();
 };
 
 async function quickLook() {            // iPhone / iPad: без WebXR, через AR Quick Look
@@ -3153,6 +3158,28 @@ async function detectXR() {             // одна кнопка: сквозно
 $('#btnVR').onclick = () => xr.kind && startXR(xr.kind);
 $('#btnQL').onclick = quickLook;
 
+// ───────────────────────── обновление приложения ─────────────────────────
+// Кнопка «Обновить»: сохраняем проект и грузим страницу заново с сервера, мимо кэша браузера.
+async function reloadApp() {
+  if (xr.session) { xr.reload = true; xr.session.end(); return; }   // сначала выходим из шлема
+  commit();                             // несохранённое изменение — в историю и в браузер
+  save();
+  let kept = false;
+  try { kept = localStorage.getItem(STORE) === cur; } catch { /* приватный режим */ }
+  const u = new URL(location.href);
+  u.searchParams.set('r', Date.now());  // новый адрес — браузер берёт страницу с сервера
+  // хэш адреса сохраняем; старая ссылка на проект (p=) не нужна — свежий проект уже в браузере
+  const h = location.hash.replace(/^#/, '').split('&').filter((x) => x && !/^p=/.test(x));
+  if (!kept) h.push('p=' + b64e(cur));  // браузер не сохранил (приватный режим) — проект едет в адресе
+  u.hash = h.length ? '#' + h.join('&') : '';
+  try {                                 // сервис-воркера и кэша у Табуретки нет; если появятся — сбросим
+    const regs = await navigator.serviceWorker?.getRegistrations?.() || [];
+    await Promise.all(regs.map((r) => r.unregister()));
+    if (window.caches) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+  } catch { /* нет доступа — просто перезагрузка */ }
+  location.replace(u.href);
+}
+
 // ───────────────────────── запуск ─────────────────────────
 window.__taburetka = { vm, vmBuild, vmDraw, tw, twDraw, twEnsure };
 document.fonts?.load('600 20px Oswald').then(() => { vm.dirty = true; });
@@ -3177,6 +3204,10 @@ function boot() {
   load(data);
   cur = serialize();
   save();
+  if (new URLSearchParams(location.search).has('r')) {   // метка «Обновить» больше не нужна в адресе
+    const q = new URLSearchParams(location.search); q.delete('r');
+    history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '') + location.hash);
+  }
   refreshHistoryButtons();
   resize();
   buildCatalog();
