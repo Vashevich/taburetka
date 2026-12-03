@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
-import { CATALOG, CATS, fillBlank, applyAct, EDGE, NOSUP_T, RUGS, EMBED_T, seatOf, partsOf, CAT_COLOR } from './furniture.js?v=85';
+import { CATALOG, CATS, fillBlank, applyAct, EDGE, NOSUP_T, RUGS, EMBED_T, seatOf, partsOf, CAT_COLOR } from './furniture.js?v=86';
 
 const STORE = 'taburetka.project.v1';
 
@@ -277,6 +277,9 @@ function faceAtRay() {                   // грань оболочки под �
   return hits[0].object.userData.tri[hits[0].faceIndex] ?? -1;
 }
 // Грань комнаты, выбранная в «Выборе» (нажатие по стене, полу или потолку мимо мебели): можно сменить цвет.
+// Выключено по слову Сергея 03.12.2026: «общее пространство пусть будет общим пространством». Вернуть — true.
+// Цвета граней из старых проектов (room.mesh.c) сохраняются и рисуются; в режиме «Комната» панель грани работает как раньше.
+const FACE_PICK = false;
 let faceSel = -1;
 const faceLine = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x1f6feb, depthTest: false, transparent: true }));
 faceLine.renderOrder = 10; faceLine.visible = false; faceLine.raycast = () => {};
@@ -2119,7 +2122,7 @@ function onTap(e, dn) {
   }
   if (pk && pk.id === selId && tool === 'select' && dn && dn.wasSel === pk.id) { toggleSub(pk); return; }   // второй клик по уже выбранному предмету — его внутренняя часть
   select(pk ? pk.id : null);
-  if (tool === 'select') {              // мимо мебели — стена, пол или потолок; повторный клик там же идёт к следующей грани за ней
+  if (tool === 'select' && FACE_PICK) { // мимо мебели — стена, пол или потолок; повторный клик там же идёт к следующей грани за ней
     const L = pk ? [] : facesAtRay(), i = L.indexOf(faceSel);
     pickFace(!L.length ? -1 : i < 0 ? L[0] : i + 1 < L.length ? L[i + 1] : -1);
   }
