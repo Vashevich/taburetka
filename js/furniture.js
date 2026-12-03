@@ -908,7 +908,9 @@ for (const type in DESK) BUILD[type] = (b, w, d, h) => cdesk(b, w, d, h, DESK[ty
 export const AKM = {
   akm_apollo: { n: 'APOLLO', f: 'L', w: 2.15, d: 1.64, h: 0.75, top: 0.75, t: 0.022, side: 1, A: 0.7, S: 0.6, cut: 'corner', dn: 3, legs: 'sq', st: ['tumba'], c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.
   akm_bekant_director: { n: 'DX BEKANT DIRECTOR', f: 'L', w: 2, d: 1.5, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.7, S: 0.55, parts: 3, dn: 3, legs: 'sq', st: ['tumba', 'tumbaS'], c: '#d2b48c', fr: '#1e1e1e' },  // 4 вар.
-  akm_bekant_director_plus: { n: 'DX BEKANT DIRECTOR PLUS', f: 'L', w: 2, d: 1.5, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.7, S: 0.55, parts: 3, dn: 3, legs: 'sq', st: ['tumba', 'tumbaS'], c: '#d2b48c', fr: '#1e1e1e' },  // 4 вар.
+  // PLUS: без металла, стоит на двух тумбах; форма по фото АКМ (сонома, 0002b/0002a). Старый тип — правый, левый — зеркало
+  akm_bekant_director_plus: { n: 'DX BEKANT DIRECTOR PLUS правый', f: 'DP', w: 2, d: 1.5, h: 0.76, top: 0.76, t: 0.022, side: 1, c: '#cdb089', fr: '#1e1e1e' },  // сонома
+  akm_bekant_director_plus_l: { n: 'DX BEKANT DIRECTOR PLUS левый', f: 'DP', w: 2, d: 1.5, h: 0.76, top: 0.76, t: 0.022, side: -1, c: '#cdb089', fr: '#1e1e1e' },  // сонома, зеркало правого
   akm_bekant_el: { n: 'DX BEKANT ELECTRIC', f: 'L', w: 2, d: 1.1, h: 0.75, top: 0.75, t: 0.022, hmax: 1.32, side: 1, A: 0.65, S: 0.5, parts: 3, legs: 'tele', c: '#1e1e1e', fr: '#1e1e1e' },  // 4 вар.
   akm_bekant_performance: { n: 'DX BEKANT PERFORMANCE', f: 'L', w: 2, d: 1.1, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.65, S: 0.5, parts: 3, legs: 'sq', c: '#1e1e1e', fr: '#ecebe6' },  // 12 вар.
   akm_bekant_plus_performance: { n: 'DX BEKANT PLUS PERFORMANCE', f: 'L', w: 2, d: 1.1, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.65, S: 0.5, parts: 3, dn: 5, legs: 'sq', st: ['tumba'], c: '#1e1e1e', fr: '#1e1e1e' },  // 4 вар.
@@ -1032,7 +1034,59 @@ function akmLeg(b, kind, L, H, at, m, swap = false) {
   bar(-e, 0, -e, H, P); bar(e, 0, e, H, P);
   bar(-L / 2, P / 2, L / 2, P / 2, P); bar(-L / 2, H - P / 2, L / 2, H - P / 2, P);
 }
+// DX BEKANT DIRECTOR PLUS: Г-стол на двух тумбах, без опор. Размеры при 200×150 (см), всё масштабируется по w и d:
+// основное крыло у левого торца 80, рабочая зона 72 с плавной выемкой, у угла 80; возврат 55 во всю глубину 150.
+// Столешница из трёх частей: левая (50), рабочая зона, угловая с возвратом. Каркас — fr, столешница и фасады — цвет предмета.
+function akmDirectorPlus(b, w, d, h, s) {
+  const sx = s.side || 1, X = (x) => sx * x, mir = (pts) => pts.map(([x, z]) => [X(x), z]);
+  const box = (W, H, D, x, y, z, m = b.m) => b.box(W, H, D, X(x), y, z, m);
+  const kx = w / 2, kz = d / 1.5, px = (v) => v * kx, pz = (v) => v * kz, P = 0.018, gap = 0.004;
+  const t = s.t || 0.022, ty = Math.max(0.1, h * s.top / s.h), uy = ty - t;
+  const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, fm = std(s.fr);
+  // ── столешница: передняя кромка основного крыла F(x) — глубина от задней кромки
+  const AL = pz(0.8), AW = pz(0.72), AC = pz(0.8), S = px(0.55), xs1 = x0 + px(0.5), xs2 = x1 - S - px(0.12);
+  const ease = (u) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
+  const a0 = xs1 - px(0.1), a1 = xs1 + px(0.06), b0 = xs2 - px(0.16);
+  const F = (x) => x <= a0 ? AL : x < a1 ? AL + (AW - AL) * ease((x - a0) / (a1 - a0)) : x < b0 ? AW : AW + (AC - AW) * ease((x - b0) / (xs2 - b0));
+  const r = Math.min(px(0.05), pz(0.05)), ri = Math.min(px(0.08), pz(0.08));
+  const arc = (cx, cz, R, f0, f1, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const a = (f0 + (f1 - f0) * i / n) * Math.PI / 180; return [cx + R * Math.cos(a), cz + R * Math.sin(a)]; });
+  const edge = (xa, xb, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const x = xb + (xa - xb) * i / n; return [x, z0 + F(x)]; });   // справа налево
+  slab(b, mir([[x0, z0], [xs1, z0], ...edge(x0 + r, xs1), ...arc(x0 + r, z0 + AL - r, r, 90, 180)]), uy, t, b.m);
+  slab(b, mir([[xs1 + gap, z0], [xs2, z0], ...edge(xs1 + gap, xs2, 40)]), uy, t, b.m);
+  slab(b, mir([[xs2 + gap, z0], [x1, z0], ...arc(x1 - r, z1 - r, r, 0, 90), ...arc(x1 - S + r, z1 - r, r, 90, 180),
+    ...arc(x1 - S - ri, z0 + AC + ri, ri, 0, -90), [xs2 + gap, z0 + AC]]), uy, t, b.m);
+  // ── тумба 1 под левым торцом: чёрный корпус, 3 ящика сонома, над ними открытая ниша
+  const tx0 = x0 + px(0.03), tw = px(0.45), tz0 = z0 + pz(0.02), tz1 = z0 + AL - pz(0.06), td = tz1 - tz0, tc = (tz0 + tz1) / 2, txc = tx0 + tw / 2;
+  const nh = uy * 0.2, lh = uy - nh;
+  box(P, uy, td, tx0 + P / 2, 0, tc, fm);
+  box(P, uy, td, tx0 + tw - P / 2, 0, tc, fm);
+  box(tw - 2 * P, uy, P, txc, 0, tz0 + P / 2, fm);
+  box(tw - 2 * P, lh, td - P, txc, 0, tc + P / 2, fm);
+  const fh = (lh - 0.02) / 3;
+  for (let j = 0; j < 3; j++) box(tw - 0.03, fh - 0.006, 0.016, txc, 0.02 + j * fh, tz1 + 0.008);
+  // ── тумба 2 — корпус возврата во всю длину: в углу ниша под системный блок, дверца, 3 ящика (фасады внутрь Г, к −x)
+  const cx0 = x1 - px(0.51), cx1 = x1 - px(0.01), cw = cx1 - cx0, ccx = (cx0 + cx1) / 2;
+  const cz0 = z0 + pz(0.02), cz1 = z1 - pz(0.03), n1 = cz0 + pz(0.3), n2 = n1 + pz(0.55);
+  const onh = uy * 0.25, onl = pz(0.45), odp = px(0.18);         // открытая ниша сверху снаружи, у свободного конца
+  box(P, uy - onh, cz1 - cz0, cx1 - P / 2, 0, (cz0 + cz1) / 2, fm);                       // глухая наружная стенка
+  box(P, onh, cz1 - onl - cz0, cx1 - P / 2, uy - onh, (cz0 + cz1 - onl) / 2, fm);
+  box(cw, uy, P, ccx, 0, cz0 + P / 2, fm);                                               // торцы
+  box(cw, uy, P, ccx, 0, cz1 - P / 2, fm);
+  box(cw - P, 0.05, n1 - cz0 - P, ccx - P / 2, 0, (cz0 + P + n1) / 2, fm);              // ниша: цоколь и перегородка
+  box(cw, uy, P, ccx, 0, n1, fm);
+  box(cw - P, uy, n2 - n1 - P / 2, ccx - P / 2, 0, (n1 + n2 + P / 2) / 2, fm);           // секция за дверцей
+  box(0.016, uy - 0.04, n2 - n1 - 0.01, cx0 - 0.008, 0.02, (n1 + n2) / 2);                // дверца
+  const dl = cz1 - P - n2, dz = (n2 + cz1 - P) / 2, bw = cw - P - odp;
+  box(bw, uy, dl, cx0 + bw / 2, 0, dz, fm);                                               // секция ящиков
+  box(odp, uy - onh, dl, cx1 - P - odp / 2, 0, dz, fm);                                   // под открытой нишей
+  const gh = (uy - 0.03) / 3;
+  for (let j = 0; j < 3; j++) box(0.016, gh - 0.006, dl - 0.01, cx0 - 0.008, 0.02 + j * gh, dz);
+  // ── чёрная царга-экран сзади под рабочей зоной, от тумбы до корпуса возврата
+  const mx0 = tx0 + tw, mh = uy * 0.45;
+  box(cx0 - mx0, mh, P, (mx0 + cx0) / 2, uy - mh, z0 + pz(0.04), fm);
+}
 function akmDesk(b, w, d, h, s) {
+  if (s.f === 'DP') return akmDirectorPlus(b, w, d, h, s);
   const sx = s.side || 1, X = (x) => sx * x, mir = (pts) => pts.map(([x, z]) => [X(x), z]);
   const box = (W, H, D, x, y, z, m = b.m) => b.box(W, H, D, X(x), y, z, m);
   const t = s.t || 0.022, ty = Math.max(0.1, h * s.top / s.h), uy = ty - t, gap = 0.004;
