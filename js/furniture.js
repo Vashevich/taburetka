@@ -912,20 +912,21 @@ export const AKM = {
   akm_bekant_director_plus: { n: 'DX BEKANT DIRECTOR PLUS правый', f: 'DP', w: 2, d: 1.5, h: 0.76, top: 0.76, t: 0.022, side: 1, c: '#cdb089', fr: '#1e1e1e' },  // сонома
   akm_bekant_director_plus_l: { n: 'DX BEKANT DIRECTOR PLUS левый', f: 'DP', w: 2, d: 1.5, h: 0.76, top: 0.76, t: 0.022, side: -1, c: '#cdb089', fr: '#1e1e1e' },  // сонома, зеркало правого
   akm_bekant_el: { n: 'DX BEKANT ELECTRIC', f: 'L', w: 2, d: 1.1, h: 0.75, top: 0.75, t: 0.022, hmax: 1.32, side: 1, A: 0.65, S: 0.5, parts: 3, legs: 'tele', c: '#1e1e1e', fr: '#1e1e1e' },  // 4 вар.
+  akm_bekant_perf_ecowood_r: { n: 'DX BEKANT PERFORMANCE ECO WOOD правый, белые края', f: 'BP', w: 2, d: 1.1, h: 0.76, top: 0.76, t: 0.022, side: 1, c: '#c9a57e', e: '#f2f2ef', fr: '#f2f2ef' },  // по фото (akm4, 05.12.2026): центр «эко вуд», края и опоры белые
   akm_bekant_performance: { n: 'DX BEKANT PERFORMANCE', f: 'L', w: 2, d: 1.1, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.65, S: 0.5, parts: 3, legs: 'sq', c: '#1e1e1e', fr: '#ecebe6' },  // 12 вар.
   akm_bekant_plus_performance: { n: 'DX BEKANT PLUS PERFORMANCE', f: 'L', w: 2, d: 1.1, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.65, S: 0.5, parts: 3, dn: 5, legs: 'sq', st: ['tumba'], c: '#1e1e1e', fr: '#1e1e1e' },  // 4 вар.
   akm_elite_symphony_el: { n: 'DX ELITE SYMPHONY ELECTRIC', f: 'L', w: 1.5, d: 1.5, h: 0.75, top: 0.75, t: 0.04, hmax: 1.3, side: 1, A: 0.8, S: 0.5, dn: 3, legs: 'tele', st: ['tumbaS'], c: '#5c3a21', fr: '#1e1e1e' },  // 2 вар.
   akm_hyperpuzzle_sport: { n: 'DX HYPERPUZZLE SPORT', f: 'L', w: 1.86, d: 1.86, h: 0.85, top: 0.75, t: 0.022, side: 1, A: 0.65, S: 0.65, cut: 'corner', dn: 5, legs: 'sq', st: ['tumba', 'tumbaS', 'corner', 'stand'], c: '#f2f2f2', fr: '#1e1e1e' },  // 1 вар.
   akm_king: { n: 'DX KING', f: 'L', w: 1.4, d: 1.2, h: 0.75, top: 0.75, t: 0.022, side: 1, A: 0.6, S: 0.45, legs: 'sq', st: ['drawer'], c: '#4b3621', fr: '#1e1e1e' },  // 1 вар.
   akm_megapuzzle: { n: 'DX MEGAPUZZLE', f: 'L', w: 1.86, d: 1.5, h: 0.75, top: 0.75, t: 0.022, side: 1, A: 0.65, S: 0.6, cut: 'corner', dn: 5, legs: 'sq', st: ['tumba', 'corner'], c: '#9a9a95', fr: '#1e1e1e' },  // 4 вар.
-  akm_megapuzzle_sport: { n: 'DX MEGAPUZZLE SPORT', f: 'L', w: 1.86, d: 1.5, h: 0.85, top: 0.75, t: 0.022, side: 1, A: 0.65, S: 0.6, cut: 'corner', dn: 5, legs: 'sq', st: ['tumba', 'corner', 'stand'], c: '#d2b48c', fr: '#1e1e1e' },  // 4 вар.
+  akm_megapuzzle_sport: { n: 'DX MEGAPUZZLE SPORT правый', f: 'MP', w: 1.86, d: 1.5, h: 0.85, top: 0.75, t: 0.022, side: 1, c: '#cdb089', fr: '#1e1e1e' },  // 4 вар.; по чертежу (akm4, 05.12.2026): сонома, тумба 5 ящиков, О-рама, надставка
   akm_odyssey_1500_arena: { n: 'DX ODYSSEY 1500 ARENA', f: 'L', w: 1.5, d: 1.08, h: 0.78, top: 0.78, t: 0.022, side: 1, A: 0.6, S: 0.5, legs: 'sq', c: '#b22222', fr: '#1e1e1e' },  // 2 вар.
   akm_odyssey_1500_arena_sport: { n: 'DX ODYSSEY 1500 ARENA SPORT', f: 'L', w: 1.5, d: 1.18, h: 0.98, top: 0.75, t: 0.022, side: 1, A: 0.6, S: 0.5, legs: 'sq', st: ['stand'], c: '#9a9a95', fr: '#1e1e1e' },  // 2 вар.
   akm_odyssey_1500_el: { n: 'DX ODYSSEY 1500 ELECTRIC', f: 'L', w: 1.5, d: 1.09, h: 0.75, top: 0.75, t: 0.022, hmax: 1.22, side: 1, A: 0.6, S: 0.5, legs: 'tele', c: '#b22222', fr: '#1e1e1e' },  // 2 вар.
   akm_odyssey_bekant_el: { n: 'DX ODYSSEY BEKANT ELECTRIC', f: 'L', w: 1.8, d: 1.1, h: 0.75, top: 0.75, t: 0.022, hmax: 1.3, side: 1, A: 0.65, S: 0.5, legs: 'tele', c: '#c8a77a', fr: '#1e1e1e' },  // 2 вар.
   akm_odyssey_performance: { n: 'ODYSSEY PERFORMANCE', f: 'L', w: 1.8, d: 1.08, h: 0.76, top: 0.76, t: 0.022, side: 1, A: 0.6, S: 0.5, legs: 'sq', c: '#9a9a95', fr: '#1e1e1e' },  // 2 вар.
   akm_president_executive_set_el: { n: 'PRESIDENT EXECUTIVE SET ELECTRIC', f: 'L', w: 2, d: 1.5, h: 0.75, top: 0.75, t: 0.04, hmax: 1.23, side: 1, A: 0.9, S: 0.5, dn: 3, legs: 'tele', st: ['tumbaS'], c: '#b08a5a', fr: '#1e1e1e' },  // 2 вар.
-  akm_puzzle: { n: 'DX PUZZLE', f: 'L', w: 1.5, d: 1.5, h: 0.75, top: 0.75, t: 0.022, side: 1, A: 0.6, S: 0.6, cut: 'corner', legs: 'sq', st: ['corner'], c: '#c8a77a', fr: '#1e1e1e' },  // 3 вар.
+  akm_puzzle: { n: 'DX PUZZLE', f: 'PZ', w: 1.5, d: 1.5, h: 0.75, top: 0.75, t: 0.022, side: 1, c: '#c8a77a', fr: '#1e1e1e' },  // 3 вар.; по чертежу (akm4, 05.12.2026): дуб Амберг, стыки «пазл», две О-рамы
   akm_puzzle_el: { n: 'DX PUZZLE ELECTRIC', f: 'L', w: 1.5, d: 1.5, h: 0.75, top: 0.75, t: 0.022, hmax: 1.25, side: 1, A: 0.6, S: 0.6, cut: 'corner', legs: 'tele', c: '#9a9a95', fr: '#ecebe6' },  // 2 вар.
   akm_puzzle_sport: { n: 'DX PUZZLE SPORT', f: 'L', w: 1.5, d: 1.5, h: 0.85, top: 0.75, t: 0.022, side: 1, A: 0.6, S: 0.6, cut: 'corner', legs: 'sq', st: ['corner', 'stand'], c: '#9a9a95', fr: '#1e1e1e' },  // 3 вар.
   akm_stealth: { n: 'DX STEALTH', f: 'L', w: 1.02, d: 1.02, h: 0.75, top: 0.75, t: 0.022, side: 1, A: 0.55, S: 0.55, cut: 'diag', legs: 'sq', c: '#c8a77a', fr: '#1e1e1e' },  // 2 вар.
@@ -935,7 +936,7 @@ export const AKM = {
   akm_copter_el: { n: 'DX COPTER ELECTRIC', f: 'C', w: 1.75, d: 0.96, h: 0.75, top: 0.75, t: 0.016, hmax: 1.38, legs: 'tele', c: '#f2f2f2', fr: '#ecebe6' },  // 2 вар.
   akm_arena: { n: 'DX ARENA', f: 'I', w: 1.5, d: 0.83, h: 0.8, top: 0.8, t: 0.022, legs: 'sq', c: '#c8a77a', fr: '#1e1e1e' },  // 2 вар.
   akm_arena_el: { n: 'DX ARENA ELECTRIC', f: 'I', w: 1.5, d: 0.83, h: 0.75, top: 0.75, t: 0.022, hmax: 1.25, legs: 'tele', c: '#d2b48c', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ARENA
-  akm_arena_infinity: { n: 'DX ARENA INFINITY', f: 'I', w: 1.5, d: 0.83, h: 0.83, top: 0.83, t: 0.022, legs: 'sq', c: '#3a3d40', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ARENA
+  akm_arena_infinity: { n: 'DX ARENA INFINITY', f: 'AR', w: 1.5, d: 0.83, h: 0.76, top: 0.76, t: 0.022, hmax: 0.83, c: '#3a3d40', fr: '#1e1e1e' },  // 1 вар.; по фото (akm4, 05.12.2026): антрацит, рамы «песочные часы»; регулировка 64–81, болванка в положении 76
   akm_arena_performance: { n: 'DX ARENA PERFORMANCE', f: 'I', w: 1.5, d: 0.83, h: 0.76, top: 0.76, t: 0.022, legs: 'sq', c: '#8b5a2b', fr: '#1e1e1e' },  // 2 вар.; ширина: семейство DX ARENA
   akm_arena_plus: { n: 'DX ARENA PLUS', f: 'I', w: 1.5, d: 0.83, h: 1.21, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#d2b48c', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ARENA
   akm_arena_sport: { n: 'DX ARENA SPORT', f: 'I', w: 1.5, d: 0.92, h: 0.98, top: 0.75, t: 0.022, legs: 'sq', st: ['stand'], c: '#9a9a95', fr: '#1e1e1e' },  // 1 вар.; ширина: семейство DX ARENA
@@ -1085,8 +1086,138 @@ function akmDirectorPlus(b, w, d, h, s) {
   const mx0 = tx0 + tw, mh = uy * 0.45;
   box(cx0 - mx0, mh, P, (mx0 + cx0) / 2, uy - mh, z0 + pz(0.04), fm);
 }
+// ───── точные болванки АКМ по чертежам и фото (данные ✦Дэна, akm4.md, 05.12.2026) ─────
+// Контур столешницы задан в сантиметрах при паспортном размере (s.w × s.d) и растягивается по w и d.
+// f: BP — DX BEKANT PERFORMANCE ECO WOOD, MP — DX MEGAPUZZLE SPORT, PZ — DX PUZZLE, AR — DX ARENA INFINITY.
+function akmExact(b, w, d, h, s) {
+  const sx = s.side || 1, X = (x) => sx * x;
+  const box = (W, H, D, x, y, z, m = b.m) => b.box(W, H, D, X(x), y, z, m);
+  const t = s.t || 0.022, ty = Math.max(0.1, h * s.top / s.h), uy = ty - t;
+  const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, fm = std(s.fr);
+  const kx = w / (s.w * 100), kz = d / (s.d * 100), mx = (x) => x0 + x * kx, mz = (z) => z0 + z * kz;
+  const top = (pts, m = b.m) => {             // повторяющиеся соседние точки убираем: триангуляция их не любит
+    const q = pts.filter((p, i) => { const o = pts[(i + pts.length - 1) % pts.length]; return Math.hypot(p[0] - o[0], p[1] - o[1]) > 1e-6; });
+    return slab(b, q.map(([x, z]) => [X(mx(x)), mz(z)]), uy, t, m);
+  };
+  const ease = (u) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
+  const arc = (cx, cz, R, f0, f1, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const a = (f0 + (f1 - f0) * i / n) * Math.PI / 180; return [cx + R * Math.cos(a), cz + R * Math.sin(a)]; });
+  // плавный переход кромки: координата v от va (при u = ua) к vb (при u = ub), точки по u от ua к ub
+  const run = (ua, ub, va, vb, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const u = ua + (ub - ua) * i / n; return [u, va + (vb - va) * ease(i / n)]; });
+  // фигурный стык «пазл»: от P к Q, посередине ласточкин хвост глубиной 6 см в сторону нормали n (выступ одной части в соседнюю)
+  const dove = (P, Q, n) => {
+    const L = Math.hypot(Q[0] - P[0], Q[1] - P[1]), u = [(Q[0] - P[0]) / L, (Q[1] - P[1]) / L], M = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+    const at = (a, dp) => [M[0] + u[0] * a + n[0] * dp, M[1] + u[1] * a + n[1] * dp];
+    return [P, at(-4, 0), at(-6, 6), at(6, 6), at(4, 0), Q];
+  };
+  const rev = (a) => a.slice().reverse();
+  // опора-рама «О» из трубы (как у ZAMM): along — в плоскости x = xc поперёк стола, иначе в плоскости z = zc
+  const oframe = (xc, zc, L, along) => zammLeg(b, 'O', L, uy, along ? (u, y) => [X(xc), y, zc + u] : (u, y) => [X(xc + u), y, zc], fm, !along);
+  // ферма-экран между опорами: верхний и нижний пояс, раскосы зигзагом — треугольные вырезы
+  const truss = (xa, xb, z, yb, yt, m, P = 0.04, th = 0.02) => {
+    const n = Math.max(2, Math.round((xb - xa) / 0.3)), dx = (xb - xa) / n;
+    box(xb - xa, P, th, (xa + xb) / 2, yt - P, z, m);
+    box(xb - xa, P, th, (xa + xb) / 2, yb, z, m);
+    for (let i = 0; i < n; i++) {
+      const xa2 = xa + i * dx, xb2 = xa2 + dx, up = i % 2 === 0;
+      beam(b, [X(xa2), up ? yb + P / 2 : yt - P / 2, z], [X(xb2), up ? yt - P / 2 : yb + P / 2, z], 0.03, th, m);
+    }
+  };
+  // открытый стеллаж: боковины по x = xa и xb, задняя стенка у za, полки до zb
+  const shelves = (xa, xb, za, zb, m) => {
+    const T = 0.018;
+    box(T, uy, zb - za, xa + T / 2, 0, (za + zb) / 2, m);
+    box(T, uy, zb - za, xb - T / 2, 0, (za + zb) / 2, m);
+    box(xb - xa - 2 * T, uy, T, (xa + xb) / 2, 0, za + T / 2, m);
+    for (const y of [0.04, uy * 0.36, uy * 0.68]) box(xb - xa - 2 * T, 0.016, zb - za - T, (xa + xb) / 2, y, (za + zb + T) / 2, m);
+  };
+  // тумба: чёрный корпус, n фасадов цвета столешницы вперёд
+  const tumba = (xa, xb, za, zb, n) => {
+    box(xb - xa, uy, zb - za, (xa + xb) / 2, 0, (za + zb) / 2, fm);
+    const fh = (uy - 0.03) / n;
+    for (let j = 0; j < n; j++) box(xb - xa - 0.02, fh - 0.006, 0.016, (xa + xb) / 2, 0.02 + j * fh, zb + 0.008);
+  };
+
+  if (s.f === 'BP') {
+    // ── DX BEKANT PERFORMANCE ECO WOOD правый, 200×110: белое левое крыло со скосом, центр «эко вуд», белый возврат во всю глубину
+    const wm = std(s.e || '#f2f2ef');
+    top([[0, 0], [47, 0], [49, 66], [12, 68], [0, 57]], wm);
+    top([[47, 0], [146, 0], [146, 65], ...run(140, 55, 65, 66, 6), [49, 66]]);
+    const inner = Array.from({ length: 13 }, (_, i) => { const u = i / 12, a = 1 - u; return [a * a * 146 + 2 * a * u * 160 + u * u * 150, a * a * 65 + 2 * a * u * 82 + u * u * 110]; });   // вогнутая дуга
+    top([[146, 0], [186, 0], [200, 14], ...arc(196, 106, 4, 0, 90), ...rev(inner)], wm);
+    // торцевые рамы: две ножки из бруса, нижняя перемычка и верхний брус; сзади ферма с треугольными вырезами
+    const P = 0.05, zb = mz(9), lx = x0 + 0.035, rx = mx(189);
+    const frame = (xc, za, zf) => {
+      for (const z of [za, zf]) box(P, uy, P, xc, 0, z, wm);
+      box(P * 0.8, 0.05, zf - za, xc, 0.08, (za + zf) / 2, wm);
+      box(P * 0.8, 0.06, zf - za + P, xc, uy - 0.06, (za + zf) / 2, wm);
+    };
+    frame(lx, zb, Math.min(mz(56), z1 - 0.05));
+    frame(rx, zb, z1 - 0.05);
+    truss(lx + P / 2, rx - P / 2, zb, Math.max(0.05, uy - 0.24), uy, wm, 0.045, 0.025);
+    return;
+  }
+  if (s.f === 'MP') {
+    // ── DX MEGAPUZZLE SPORT правый, 186×150 (чертёж): длинное крыло 101×71, угловая трапеция со скосом 40 под 45°, возврат 71×65
+    const seamA = dove([101, 22], [101, 66], [1, 0]), seamB = dove([186, 85], [120, 85], [0, -1]);
+    top([[0, 0], [89, 0], [89, 22], ...seamA, ...run(101, 55, 66, 66, 1).slice(1), ...run(55, 40, 66, 71, 6).slice(1), ...arc(3, 68, 3, 90, 180)]);
+    top([[115, 22], [115, 0], [161, 0], [186, 25], ...seamB, ...rev(seamA)]);
+    top([...rev(seamB), ...arc(183, 147, 3, 0, 90), [115, 150], ...run(140, 125, 115, 129, 6).map(([z, x]) => [x, z]), [129, 94]]);
+    // надставка на трапеции: полка ≈70 по фронту, параллельно скосу, поднята на 8 (общая высота h)
+    const sh = h - ty;
+    if (sh > 0.022) {
+      const dir = [Math.SQRT1_2, Math.SQRT1_2], nb = [Math.SQRT1_2, -Math.SQRT1_2], c = [123.5, 71.5];
+      const p = (a, q) => [c[0] + dir[0] * a + nb[0] * q, c[1] + dir[1] * a + nb[1] * q];
+      slab(b, [p(-35, 0), p(35, 0), p(35, 25), p(-35, 25)].map(([x, z]) => [X(mx(x)), mz(z)]), h - 0.018, 0.018, b.m);
+      for (const [a, q] of [[-32, 3], [32, 3], [-32, 22], [32, 22]]) { const [x, z] = p(a, q); box(0.03, sh - 0.018, 0.03, mx(x), ty, mz(z), fm); }
+    }
+    // тумба 40 × 60 с 5 ящиками под концом длинного крыла, чёрный экран сзади, угловой стеллаж, О-рама под торцом возврата
+    tumba(mx(1), mx(41), mz(2), mz(62), 5);
+    const sh2 = uy * 0.45;
+    box(mx(150) - mx(41), sh2, 0.018, (mx(41) + mx(150)) / 2, uy - sh2, mz(2) + 0.009, fm);
+    shelves(mx(149), mx(184), mz(24), mz(84), fm);
+    box(0.018, uy, mz(24) - mz(2), mx(149) + 0.009, 0, (mz(2) + mz(24)) / 2, fm);
+    const fl = mx(186) - mx(116) - 0.04;
+    oframe((mx(116) + mx(186)) / 2, z1 - 0.03, fl, false);
+    return;
+  }
+  if (s.f === 'PZ') {
+    // ── DX PUZZLE 150×150: симметричный Г из трёх частей, крылья 71 (у угла 65), скос 40 под 45°, стыки «пазл»
+    const seam1 = dove([65, 0], [65, 73.3], [1, 0]), seam2 = dove([150, 85], [76.7, 85], [0, -1]);
+    top([[0, 0], ...seam1, [56.7, 65], ...run(50, 35, 65, 71, 6), ...arc(3, 68, 3, 90, 180)]);
+    top([[135, 0], [150, 15], ...seam2, ...rev(seam1)]);
+    top([...rev(seam2), ...arc(147, 147, 3, 0, 90), ...arc(82, 147, 3, 90, 180), ...run(115, 100, 79, 85, 6).map(([z, x]) => [x, z]), [85, 93.3]]);
+    // две чёрные О-рамы под торцами крыльев, угловой стеллаж на линии симметрии, чёрные экраны сзади
+    oframe(x0 + 0.03, mz(35.5), mz(68) - mz(3) - 0.03, true);
+    oframe((mx(82) + mx(147)) / 2, z1 - 0.03, mx(147) - mx(82) - 0.03, false);
+    const T = 0.018;
+    box(mx(128) - mx(92), uy, T, (mx(92) + mx(128)) / 2, 0, mz(22) + T / 2, fm);
+    box(T, uy, mz(58) - mz(22) - T, mx(128) - T / 2, 0, (mz(22) + T + mz(58)) / 2, fm);
+    for (const y of [0.04, uy * 0.36, uy * 0.68]) box(mx(128) - mx(92) - T, 0.016, mz(58) - mz(22) - T, (mx(92) + mx(128) - T) / 2, y, (mz(22) + T + mz(58)) / 2, fm);
+    const sh = uy * 0.55;
+    box(mx(92) - (x0 + 0.03), sh, T, (x0 + 0.03 + mx(92)) / 2, uy - sh, mz(2) + T / 2, fm);
+    box(T, sh, z1 - 0.03 - mz(58), mx(148) - T / 2, uy - sh, (mz(58) + z1 - 0.03) / 2, fm);
+    return;
+  }
+  if (s.f === 'AR') {
+    // ── DX ARENA INFINITY 150×83: скруглённые углы, передняя кромка с лёгким радиусом, рамы-«песочные часы», короб и экран сзади
+    const W = s.w * 100, D = s.d * 100, r = 4, front = Array.from({ length: 13 }, (_, i) => { const x = W - r - (W - 2 * r) * i / 12; return [x, D - 1.5 * Math.sin(Math.PI * i / 12)]; });
+    top([...arc(r, r, r, 180, 270), ...arc(W - r, r, r, 270, 360), ...arc(W - r, D - r, r, 0, 90), ...front, ...arc(r, D - r, r, 90, 180)]);
+    const P = 0.04, L = d - 0.1;
+    for (const k of [-1, 1]) {
+      const xc = k * (w / 2 - 0.05), at = (u, y) => [X(xc), y, u];
+      beam(b, at(-L / 2, uy - P / 2), at(L / 2, uy - P / 2), P, P, fm);                // верхний брус
+      beam(b, at(-L / 2 - 0.02, P / 2), at(L / 2 + 0.02, P / 2), P, P, fm);            // нижний полоз
+      beam(b, at(-L / 2 + 0.03, uy - P), at(L / 2 - 0.03, P), P, P, fm);               // крест «песочные часы»
+      beam(b, at(L / 2 - 0.03, uy - P), at(-L / 2 + 0.03, P), P, P, fm);
+    }
+    const xa = -(w / 2 - 0.05) + P / 2, xb = w / 2 - 0.05 - P / 2, cd = Math.min(0.11, d * 0.2), ch = Math.min(0.1, uy * 0.3);
+    box(xb - xa, ch, cd, 0, uy - ch, z0 + 0.04 + cd / 2, fm);                         // короб для проводов
+    truss(xa, xb, z0 + 0.04 + cd + 0.01, Math.max(0.05, uy - ch - 0.18), uy - ch + 0.005, fm, 0.035, 0.018);
+  }
+}
 function akmDesk(b, w, d, h, s) {
   if (s.f === 'DP') return akmDirectorPlus(b, w, d, h, s);
+  if (['BP', 'MP', 'PZ', 'AR'].includes(s.f)) return akmExact(b, w, d, h, s);
   const sx = s.side || 1, X = (x) => sx * x, mir = (pts) => pts.map(([x, z]) => [X(x), z]);
   const box = (W, H, D, x, y, z, m = b.m) => b.box(W, H, D, X(x), y, z, m);
   const t = s.t || 0.022, ty = Math.max(0.1, h * s.top / s.h), uy = ty - t, gap = 0.004;
